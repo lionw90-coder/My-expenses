@@ -7334,30 +7334,6 @@
       }
     );
   }
-  function useLocalState(key, initial) {
-    const [value, setValue] = import_react.default.useState(() => {
-      try {
-        const raw = window.localStorage.getItem(key);
-        return raw === null ? initial : JSON.parse(raw);
-      } catch (e) {
-        return initial;
-      }
-    });
-    const [saved, setSaved] = import_react.default.useState({ ready: true, message: "" });
-    const set = import_react.default.useCallback(
-      (next) => {
-        setValue(next);
-        try {
-          window.localStorage.setItem(key, JSON.stringify(next));
-          setSaved({ ready: true, message: "" });
-        } catch (e) {
-          setSaved({ ready: true, message: "Could not save on this device. The key lasts until you close the page." });
-        }
-      },
-      [key]
-    );
-    return [value, set, saved];
-  }
   function FileCard({ children }) {
     return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", { className: "file-card", children });
   }
@@ -7556,7 +7532,7 @@
   function parseAmount(v) {
     if (v === null || v === void 0 || v === "") return { value: null };
     if (typeof v === "number") return Number.isFinite(v) ? { value: v } : { value: null, bad: true };
-    let s = westernDigits(v).replace(/\s|\u00a0/g, "").replace(/egp|ج\.?م\.?|جنيه|le|£/gi, "");
+    let s = westernDigits(v).replace(/[\u066c\u060c]/g, "").replace(/\s|\u00a0/g, "").replace(/egp|ج\.?م\.?|جنيه|le|£/gi, "");
     let neg = false;
     if (/^\(.*\)$/.test(s)) {
       neg = true;
@@ -7794,17 +7770,39 @@
   // src/data/sheet.ts
   var SPREADSHEET_ID = "18NWKov9_Nv47chZM7wsFyhNULZevG7e1bycnbhcF-44";
   var WORKSHEET = "Expenses";
-  async function fetchGrid(key) {
-    if (!key) throw new Error("No API key yet");
-    const range = encodeURIComponent(`${WORKSHEET}!A1:AZ2000`);
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${range}?key=${encodeURIComponent(key)}&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING`;
-    const res = await fetch(url, { cache: "no-store" });
-    const body = await res.json().catch(() => null);
-    if (!res.ok || !body) {
-      const message = body?.error?.message || `Google answered ${res.status}`;
-      throw new Error(message);
+  var pad2 = (n) => String(n).padStart(2, "0");
+  function cellValue(cell) {
+    if (!cell) return "";
+    const v = cell.v;
+    if (v === null || v === void 0) return "";
+    if (typeof v === "string") {
+      const m = v.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})\)$/);
+      if (m) return `${m[1]}-${pad2(+m[2] + 1)}-${pad2(+m[3])}`;
     }
-    const grid = body.values || [];
+    return v;
+  }
+  function parseGviz(text) {
+    const start = text.indexOf("(");
+    const end = text.lastIndexOf(")");
+    if (start < 0 || end <= start) throw new Error("Google sent something this page could not read");
+    const payload = JSON.parse(text.slice(start + 1, end));
+    const table = payload.table || {};
+    const cols = table.cols || [];
+    const header = cols.map((c, i) => c && c.label ? String(c.label) : String.fromCharCode(65 + i));
+    const rows = (table.rows || []).map((r) => r && r.c ? r.c.map(cellValue) : []);
+    const grid = [header, ...rows].map((r) => {
+      const out = [...r];
+      while (out.length < header.length) out.push("");
+      return out;
+    });
+    return grid.filter((r, i) => i === 0 || r.some((x) => String(x ?? "").trim() !== ""));
+  }
+  async function fetchGrid() {
+    const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?sheet=${encodeURIComponent(WORKSHEET)}&tqx=out:json`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(`Google answered ${res.status}`);
+    const text = await res.text();
+    const grid = parseGviz(text);
     if (!grid.length || grid[0].length < 3) throw new Error("The sheet came back empty");
     return { grid, fetchedAt: (/* @__PURE__ */ new Date()).toISOString() };
   }
@@ -7824,7 +7822,7 @@
     const n = normalize(grid);
     return { grid, transactions: n.transactions, issues: n.issues, headers: n.headers, mapping: n.mapping, fetchedAt, live, loading: false, error: null };
   }
-  function useExpenses(apiKey) {
+  function useExpenses() {
     const [state2, setState] = (0, import_react2.useState)(() => ({
       grid: null,
       transactions: [],
@@ -7833,22 +7831,18 @@
       mapping: {},
       fetchedAt: null,
       live: false,
-      loading: !!apiKey,
+      loading: true,
       error: null
     }));
     const reload = (0, import_react2.useCallback)(async () => {
-      if (!apiKey) {
-        setState((s) => ({ ...s, loading: false, live: false, error: null }));
-        return;
-      }
       setState((s) => ({ ...s, loading: true, error: null }));
       try {
-        const { grid, fetchedAt } = await fetchGrid(apiKey);
+        const { grid, fetchedAt } = await fetchGrid();
         setState(fromGrid(grid, fetchedAt, true));
       } catch (e) {
         setState((s) => ({ ...s, loading: false, live: false, error: e?.message || "Could not reach Google" }));
       }
-    }, [apiKey]);
+    }, []);
     (0, import_react2.useEffect)(() => {
       reload();
     }, [reload]);
@@ -7885,11 +7879,11 @@
   // src/data/calc.ts
   var TZ = "Africa/Cairo";
   var monthOf = (d) => d ? d.slice(0, 7) : null;
-  var pad2 = (n) => String(n).padStart(2, "0");
+  var pad22 = (n) => String(n).padStart(2, "0");
   function addDays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number);
     const t = new Date(Date.UTC(y, m - 1, d) + n * 864e5);
-    return `${t.getUTCFullYear()}-${pad2(t.getUTCMonth() + 1)}-${pad2(t.getUTCDate())}`;
+    return `${t.getUTCFullYear()}-${pad22(t.getUTCMonth() + 1)}-${pad22(t.getUTCDate())}`;
   }
   function daysBetween(a, b) {
     const t = (s) => {
@@ -7906,12 +7900,12 @@
     return `${ym}-01`;
   }
   function monthEnd(ym) {
-    return `${ym}-${pad2(daysInMonth(ym))}`;
+    return `${ym}-${pad22(daysInMonth(ym))}`;
   }
   function shiftMonth(ym, n) {
     const [y, m] = ym.split("-").map(Number);
     const t = new Date(Date.UTC(y, m - 1 + n, 1));
-    return `${t.getUTCFullYear()}-${pad2(t.getUTCMonth() + 1)}`;
+    return `${t.getUTCFullYear()}-${pad22(t.getUTCMonth() + 1)}`;
   }
   function todayIn(tz = TZ, now = /* @__PURE__ */ new Date()) {
     const p = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
@@ -8175,7 +8169,7 @@
     let run = 0;
     const out = [];
     for (let i = 1; i <= last; i++) {
-      const date2 = `${ym}-${pad2(i)}`;
+      const date2 = `${ym}-${pad22(i)}`;
       const value = map.get(date2) || 0;
       run = round2(run + value);
       out.push({ day: i, date: date2, value, cumulative: run });
@@ -8433,56 +8427,14 @@
       ] }) : null
     ] }) });
   }
-  function Freshness({ data }) {
-    if (data.live) return null;
-    if (data.loading) return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Caption, { children: "Reading your Google Sheet\u2026" });
-    if (!data.error) return null;
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "exp-stale", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("p", { className: "exp-stale-text", children: [
-        "Google answered: ",
-        data.error,
-        ". These are the numbers saved on ",
-        stampLabel(data.fetchedAt),
-        "."
+  function LiveCard({ data }) {
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { label: "Live", title: "Read from your sheet", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "exp-lines", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Line, { label: "Last read", value: stampLabel(data.fetchedAt) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Line, { label: "Rows", value: String((data.grid?.length || 1) - 1) })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(FileButton, { variant: "secondary", compact: true, onClick: data.reload, children: "Try again" })
-    ] });
-  }
-  function LiveSetup({ data, apiKey, setKey, saved }) {
-    const [draft, setDraft] = import_react4.default.useState("");
-    const [open, setOpen] = import_react4.default.useState(!!data.error);
-    if (data.live) {
-      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { label: "Live", title: "Read from your sheet", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "exp-lines", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Line, { label: "Last read", value: stampLabel(data.fetchedAt) }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Line, { label: "Rows", value: String((data.grid?.length || 1) - 1) })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "exp-actions", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(FileButton, { variant: "secondary", compact: true, onClick: data.reload, children: "Refresh now" }) })
-      ] });
-    }
-    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(Section, { label: "Live numbers", title: "Connect it to your sheet", action: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: "exp-chip", onClick: () => setOpen((v) => !v), children: open ? "Hide" : "Show" }), children: [
-      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("p", { className: "exp-note", children: [
-        "Right now this page shows the copy saved on ",
-        stampLabel(data.fetchedAt),
-        ". To read the sheet live it needs a Google API key, pasted once on this phone."
-      ] }),
-      open ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "exp-steps", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("ol", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { children: [
-            "Open ",
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "exp-mono", children: "console.cloud.google.com/apis/credentials?project=expenses-local-516712" })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("li", { children: "Create credentials \u2192 API key. Copy the key." }),
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("li", { children: "Paste it here and press Save. It stays in this browser only." })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(TextField, { label: "API key", value: draft, onChange: setDraft }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "exp-actions", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(FileButton, { variant: "primary", compact: true, onClick: () => {
-            setKey(draft.trim());
-          }, children: "Save key" }),
-          apiKey ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "exp-filter-summary", children: "A key is saved on this device." }) : null
-        ] })
-      ] }) : null
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "exp-actions", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(FileButton, { variant: "secondary", compact: true, onClick: data.reload, children: "Refresh now" }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Caption, { children: "Straight from the shared sheet link: no API key, no account, nothing stored on a server." })
     ] });
   }
   function Donut({ items, total }) {
@@ -8555,7 +8507,7 @@
   // src/pages/Overview.tsx
   var import_jsx_runtime4 = __toESM(require_jsx_runtime());
   var round22 = (n) => Math.round(n * 100) / 100;
-  function Overview({ data, filters, setFilters, categories, subcategories, apiKey, setApiKey, keySaved }) {
+  function Overview({ data, filters, setFilters, categories, subcategories }) {
     const txs = data.transactions || [];
     const view = buildView({ transactions: txs, settings: { budget: { monthly: null, categories: {} } }, filters, today: TODAY });
     const ym = monthOf(TODAY);
@@ -8677,7 +8629,7 @@
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Paragraph, { children: "A receivable that comes back leaves both Spending and Cash out. It is never counted as income." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(LiveSetup, { data, apiKey, setKey: setApiKey, saved: keySaved })
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(LiveCard, { data })
     ] });
   }
 
@@ -8755,7 +8707,7 @@
   // src/pages/Daily.tsx
   var import_react5 = __toESM(require_react());
   var import_jsx_runtime6 = __toESM(require_jsx_runtime());
-  var pad22 = (n) => String(n).padStart(2, "0");
+  var pad23 = (n) => String(n).padStart(2, "0");
   function Daily({ data }) {
     const txs = data.transactions || [];
     const months = [...new Set(txs.filter((t) => t.date).map((t) => monthOf(t.date)))].sort().reverse();
@@ -8767,7 +8719,7 @@
     const elapsed = ym === cur ? Math.min(+TODAY.slice(8, 10), dim) : dim;
     const map = new Map(days.map((d) => [d.date, d]));
     const items = Array.from({ length: elapsed }, (_, i) => {
-      const d = `${ym}-${pad22(i + 1)}`;
+      const d = `${ym}-${pad23(i + 1)}`;
       const hit = map.get(d);
       return { label: String(i + 1), value: hit ? hit.net : 0, note: hit ? `${hit.count} tx` : void 0 };
     });
@@ -8860,7 +8812,7 @@
     ] });
   }
   function dateShortFromDay(ym, day) {
-    return date(`${ym}-${pad22(+day)}`);
+    return date(`${ym}-${pad23(+day)}`);
   }
 
   // src/pages/Transactions.tsx
@@ -8951,36 +8903,28 @@
 
   // src/App.tsx
   var import_jsx_runtime8 = __toESM(require_jsx_runtime());
-  function EmptyState({ data, apiKey, setKey }) {
-    const [draft, setDraft] = import_react7.default.useState("");
+  function ReadingState({ data }) {
+    if (!data.error) {
+      return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("section", { className: "exp-card exp-empty", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "exp-hero-label", children: "Live" }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h2", { className: "exp-empty-title", children: "Reading your sheet\u2026" }),
+        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "exp-note", children: "Fetching the Expenses tab from the shared Google Sheet link." })
+      ] });
+    }
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("section", { className: "exp-card exp-empty", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "exp-hero-label", children: "Setup" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h2", { className: "exp-empty-title", children: "No numbers yet" }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "exp-note", children: "This page holds no expenses at all. Give it a Google API key once and it reads your sheet live, then keeps the key on this phone so you never paste it again." }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "exp-steps", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("ol", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("li", { children: [
-            "Open ",
-            /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "exp-mono", children: "console.cloud.google.com" }),
-            " \u2192 APIs & Services \u2192 Credentials."
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("li", { children: "Pick your project, then Create credentials \u2192 API key and copy it." }),
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("li", { children: "Paste it below and press Save." })
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(TextField, { label: "Google API key", value: draft, onChange: setDraft, placeholder: "AIza\u2026", autoComplete: "off", spellCheck: false }),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "exp-actions", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FileButton, { variant: "primary", compact: true, onClick: () => setKey(draft.trim()), disabled: !draft.trim(), children: "Save key" }) }),
-        apiKey && !data.error ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "exp-note", children: "A key is saved on this device. Reading your sheet\u2026" }) : null,
-        data.error ? /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "exp-stale-text", children: [
-          "Google answered: ",
-          data.error,
-          ". Check that the key is right and that the Sheets API is enabled for it."
-        ] }) : null
-      ] })
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("span", { className: "exp-hero-label", children: "Live" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h2", { className: "exp-empty-title", children: "Could not read the sheet" }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("p", { className: "exp-note", children: [
+        "Google answered: ",
+        data.error,
+        "."
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { className: "exp-note", children: "The page reads the sheet only while it is shared so anyone with the link can view it. If that sharing was turned off, turn it back on and try again." }),
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "exp-actions", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(FileButton, { variant: "primary", compact: true, onClick: data.reload, children: "Try again" }) })
     ] });
   }
   function App() {
-    const [apiKey, setApiKey, keySaved] = useLocalState("sheets-api-key.v1", "");
-    const data = useExpenses(apiKey || "");
+    const data = useExpenses();
     const [filters, setFilters] = (0, import_react7.useState)(() => filtersFor("thisMonth"));
     const [busy, setBusy] = (0, import_react7.useState)(false);
     const loc = useLocation();
@@ -8999,22 +8943,18 @@
           hiddenSince.current = Date.now();
           return;
         }
-        if (!apiKey || data.loading) return;
+        if (data.loading) return;
         if (Date.now() - hiddenSince.current < 10 * 60 * 1e3) return;
         refresh();
       };
       document.addEventListener("visibilitychange", onVisibility);
       return () => document.removeEventListener("visibilitychange", onVisibility);
-    }, [apiKey, data.loading]);
+    }, [data.loading]);
     const categories = [...new Set((data.transactions || []).map((t) => t.category).filter(Boolean))].sort();
     const subcategories = [...new Set((data.transactions || []).map((t) => t.subcategory).filter(Boolean))].sort();
-    const saveKey = (value) => {
-      if (keySaved && keySaved.ready === false) return;
-      setApiKey(value);
-    };
     const hasRows = (data.transactions || []).length > 0;
-    const showEmpty = !data.loading && !hasRows;
-    const status = data.loading ? "Reading your sheet" : data.live ? "Live from your sheet" : hasRows ? "Saved copy" : "Not connected";
+    const showReading = !data.live && !hasRows;
+    const status = data.loading ? "Reading your sheet" : data.live ? "Live from your sheet" : "Could not read";
     return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(FileCard, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("header", { className: "exp-appbar", children: [
         /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { className: "exp-appbar-text", children: [
@@ -9030,18 +8970,17 @@
           hasRows ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("button", { type: "button", className: `exp-refresh${busy ? " is-spinning" : ""}`, onClick: refresh, "aria-label": "Read the sheet again", children: "\u21BB" }) : null
         ] })
       ] }),
-      showEmpty ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(EmptyState, { data, apiKey: apiKey || "", setKey: saveKey }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
+      showReading ? /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(ReadingState, { data }) : /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(import_jsx_runtime8.Fragment, { children: [
         /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Tabs, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Freshness, { data }),
         /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("div", { className: "exp-page", children: /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)(Routes, { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Route, { path: "/", element: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Overview, { data, filters, setFilters, categories, subcategories, apiKey: apiKey || "", setApiKey: saveKey, keySaved }) }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Route, { path: "/", element: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Overview, { data, filters, setFilters, categories, subcategories }) }),
           /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Route, { path: "/categories", element: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Categories, { data, filters, setFilters, categories, subcategories }) }),
           /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Route, { path: "/daily", element: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Daily, { data }) }),
           /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Route, { path: "/transactions", element: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Transactions, { data, filters, setFilters, categories, subcategories }) })
         ] }) }, loc.pathname),
         /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Tabs, { fixed: true })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Closing, { children: "Read from your Google Sheet with your own key, stored only in this browser. Nothing is stored on a server." })
+      /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Closing, { children: "Read straight from your shared Google Sheet link. No key, no account, nothing stored on a server." })
     ] });
   }
 
