@@ -30,3 +30,80 @@ svg.exp-line-chart { width: 100%; height: 132px; display: block; overflow: visib
 /* Five tabs on a 390px phone: keep them all visible without sideways scrolling. */
 .exp-tabs { gap: 2px; padding: 3px; }
 .exp-tab { padding: 0 8px; font-size: 12px; }
+
+/* ---------- tap feedback, everywhere ---------- */
+button,
+a,
+.exp-tab,
+.exp-row-btn,
+.exp-catrow-btn,
+.exp-chip,
+.file-button {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform .13s cubic-bezier(.2, .8, .2, 1),
+    background .22s ease,
+    color .22s ease,
+    border-color .22s ease,
+    box-shadow .18s ease;
+}
+button:active,
+a:active,
+.exp-tab:active,
+.exp-row-btn:active,
+.exp-catrow-btn:active,
+.exp-chip:active,
+.file-button:active {
+  transform: scale(.965);
+}
+.exp-card {
+  transition: box-shadow .2s ease;
+}
+/* The card you tap inside gives a soft teal glow, so the whole surface answers the finger. */
+.exp-card:has(:active) {
+  box-shadow: 0 0 0 1px rgba(124, 227, 196, .16), 0 10px 26px rgba(0, 0, 0, .28);
+}
+.exp-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+.exp-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(124, 227, 196, .38) 0%, rgba(124, 227, 196, .18) 45%, rgba(124, 227, 196, 0) 72%);
+  transform: scale(.15);
+  animation: expRipple .5s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+@keyframes expRipple {
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* ---------- a day row opens and closes by growing its height ---------- */
+.exp-day-wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows .24s cubic-bezier(.2, .8, .2, 1), opacity .2s ease;
+}
+.exp-day-wrap > .exp-day-open {
+  min-height: 0;
+  overflow: hidden;
+}
+.exp-day-wrap.is-closing {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+/* ---------- nothing moves for anyone who asked for less motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  button, a, .exp-tab, .exp-row-btn, .exp-catrow-btn, .exp-chip, .file-button,
+  .exp-card, .exp-day-wrap, .exp-row-detail, .exp-page, .exp-page > * {
+    transition: none !important;
+    animation: none !important;
+  }
+  button:active, a:active, .exp-tab:active, .exp-row-btn:active, .exp-catrow-btn:active, .exp-chip:active, .file-button:active {
+    transform: none !important;
+  }
+  .exp-ripple { display: none !important; }
+}
