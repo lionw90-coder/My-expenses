@@ -4,14 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#12100F">
+<meta name="theme-color" content="#0E0D0C">
 <meta name="robots" content="noindex, nofollow">
 <title>My expenses</title>
-<link rel="stylesheet" href="base.css">
-<link rel="stylesheet" href="extra.css">
+<link rel="stylesheet" href="base.css?v=17">
+<link rel="stylesheet" href="extra.css?v=17">
+<script>window.__BUILD="17";</script>
 </head>
 <body>
 <div id="root"></div>
-<script src="main.js"></script>
+<script src="main.js?v=17"></script>
+<script>
+/* A phone can keep this page cached for a few minutes after a new build ships.
+   So on every load we ask for a fresh copy of this file (cache-busted), read the
+   build stamp out of it, and reload once onto the new one if it differs. */
+(function () {
+  if (!("fetch" in window)) return;
+  window.setTimeout(function () {
+    fetch("?cb=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) {
+        var m = /__BUILD="([^"]+)"/.exec(t);
+        if (!m || !m[1] || String(m[1]) === String(window.__BUILD)) return;
+        var u = location.pathname + "?v=" + encodeURIComponent(m[1]);
+        if (location.hash) u += location.hash;
+        location.replace(u);
+      })
+      .catch(function () {});
+  }, 1200);
+})();
+</script>
 </body>
 </html>
