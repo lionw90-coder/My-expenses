@@ -220,3 +220,175 @@ a:active,
   .exp-hero-panel { animation: none !important; }
   .exp-hero-cell-chev { transition: none !important; }
 }
+
+/* ---------- Stats: the ring, the bars, the daily chart, the insights ---------- */
+.exp-ring-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: 2px 0 4px;
+}
+svg.exp-ring {
+  width: 172px;
+  height: 172px;
+  display: block;
+  overflow: visible;
+}
+.exp-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.exp-ring-value {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: #f8f5f2;
+}
+.exp-ring-sub {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8f8781;
+}
+.exp-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.exp-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #cfc7c2;
+}
+.exp-legend-item i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex: none;
+}
+.exp-legend-item > span:first-of-type {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exp-legend-pct {
+  margin-inline-start: auto;
+  flex: none;
+  font-size: 11.5px;
+  color: #8f8781;
+  font-variant-numeric: tabular-nums;
+}
+.exp-legend-item b {
+  flex: none;
+  min-width: 74px;
+  text-align: end;
+  font-weight: 600;
+  color: #f8f5f2;
+  font-variant-numeric: tabular-nums;
+}
+
+.exp-barlist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 2px;
+}
+.exp-baritem {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.exp-baritem-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #cfc7c2;
+}
+.exp-baritem-top b {
+  flex: none;
+  font-weight: 600;
+  color: #f8f5f2;
+  font-variant-numeric: tabular-nums;
+}
+.exp-baritem-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #241f1d;
+  overflow: hidden;
+}
+.exp-baritem-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: left center;
+  animation: expGrow .45s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes expGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+svg.exp-daybars {
+  width: 100%;
+  height: 96px;
+  display: block;
+  overflow: visible;
+}
+.exp-daybars-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: #8f8781;
+}
+
+.exp-insights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.exp-insight {
+  position: relative;
+  padding-inline-start: 16px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #cfc7c2;
+}
+.exp-insight::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #7ce3c4;
+}
+.exp-insights-head {
+  display: block;
+  margin: 16px 0 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #f0b46a;
+}
+@media (prefers-reduced-motion: reduce) {
+  .exp-baritem-fill { animation: none !important; }
+}
