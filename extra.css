@@ -111,6 +111,14 @@ body, #root, .exp-page { background: var(--md-surface); }
   color: var(--md-on-surface);
 }
 
+
+/* headings use the same family as everything else: M3 has one type family */
+.exp-appbar-title, .exp-card-title, .exp-hero-value, .exp-kpi-value,
+.exp-empty-title, .exp-hero-panel-total, .exp-ring-value, .exp-dayhead span,
+.exp-dayhead b, .exp-catrow-name, .exp-catrow-value {
+  font-family: var(--md-font);
+}
+
 /* ---------- surfaces: tonal containers, M3 shapes ---------- */
 .exp-card {
   background: var(--md-surface-container-low);
