@@ -7,20 +7,20 @@
 <meta name="theme-color" content="#0E0D0C">
 <meta name="robots" content="noindex, nofollow">
 <title>My expenses</title>
-<link rel="manifest" href="manifest.webmanifest?v=23">
-<link rel="icon" href="favicon-32.png?v=23" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=23">
+<link rel="manifest" href="manifest.webmanifest?v=25">
+<link rel="icon" href="favicon-32.png?v=25" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=25">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Expenses">
-<link rel="stylesheet" href="base.css?v=23">
-<link rel="stylesheet" href="extra.css?v=23">
-<script>window.__BUILD="23";</script>
+<link rel="stylesheet" href="base.css?v=25">
+<link rel="stylesheet" href="extra.css?v=25">
+<script>window.__BUILD="25";</script>
 </head>
 <body>
 <div id="root"></div>
-<script src="main.js?v=23"></script>
+<script src="main.js?v=25"></script>
 <script>
 /* A phone can keep this page cached for a few minutes after a new build ships.
    So on every load we ask for a fresh copy of this file (cache-busted), read the
@@ -42,9 +42,55 @@
 })();
 </script>
 <script>
+/* numbers count up once, when the sheet has landed.
+   It writes into the app's own text node (never replaces it), so the app keeps
+   control of the number and any later update wins. */
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function fmt(n, dec) {
+    return n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function animate(el) {
+    if (el.dataset.moCounted) return;
+    var tn = el.firstChild;
+    if (!tn || tn.nodeType !== 3) return;
+    var raw = tn.nodeValue.trim();
+    var m = raw.match(/^(EGP\s*)?(\d[\d,]*(?:\.\d+)?)$/);
+    if (!m) return;
+    var pre = m[1] || "", num = m[2];
+    var dec = (num.split(".")[1] || "").length;
+    var target = parseFloat(num.replace(/,/g, ""));
+    if (!isFinite(target) || target < 1) return;
+    el.dataset.moCounted = "1";
+    var start = performance.now(), dur = 620, last = tn.nodeValue;
+    function step(t) {
+      if (tn.nodeValue !== last) return;   /* the app re-rendered: its number stands */
+      var p = Math.min(1, (t - start) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      if (p >= 1) { tn.nodeValue = raw; return; }
+      last = pre + fmt(target * e, dec);
+      tn.nodeValue = last;
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function scan() {
+    var list = document.querySelectorAll(".exp-hero-value,.exp-ring-value");
+    for (var i = 0; i < list.length; i++) animate(list[i]);
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    var sub = document.querySelector(".exp-appbar-sub");
+    var ready = sub && /Live from your sheet/i.test(sub.textContent || "");
+    if (ready || tries > 20) { clearInterval(timer); setTimeout(scan, 150); }
+  }, 150);
+})();
+</script>
+<script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=23").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=25").catch(function () {});
   });
 }
 </script>
