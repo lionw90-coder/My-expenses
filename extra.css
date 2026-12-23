@@ -334,7 +334,7 @@ svg.exp-ring {
  height: 100%;
  border-radius: 999px;
  transform-origin: left center;
- animation: expGrow .45s cubic-bezier(.2, .8, .2, 1) both;
+ animation: expGrow .45s cubic-bezier(.2, .8, .2, 1) backwards;
 }
 @keyframes expGrow {
  from { transform: scaleX(0); }
@@ -535,9 +535,9 @@ svg.exp-stack { width: 100%; height: 112px; display: block; overflow: visible; }
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
 }
-.exp-page > .exp-appbar { animation: moRise .3s var(--mo-ease) both; }
-.exp-page > .exp-tabs { animation: moRise .3s var(--mo-ease) .04s both; }
-.exp-page > .exp-card { animation: moRise .34s var(--mo-ease) both; }
+.exp-page > .exp-appbar { animation: moRise .3s var(--mo-ease) backwards; }
+.exp-page > .exp-tabs { animation: moRise .3s var(--mo-ease) .04s backwards; }
+.exp-page > .exp-card { animation: moRise .34s var(--mo-ease) backwards; }
 .exp-page > .exp-card:nth-of-type(1) { animation-delay: .05s; }
 .exp-page > .exp-card:nth-of-type(2) { animation-delay: .1s; }
 .exp-page > .exp-card:nth-of-type(3) { animation-delay: .15s; }
@@ -550,7 +550,7 @@ svg.exp-stack { width: 100%; height: 112px; display: block; overflow: visible; }
   to { opacity: 1; transform: none; }
 }
 .exp-kpi, .exp-hero-cell {
-  animation: moTile .3s var(--mo-ease) both;
+  animation: moTile .3s var(--mo-ease) backwards;
 }
 .exp-kpi:nth-child(1), .exp-hero-cell:nth-child(1) { animation-delay: .1s; }
 .exp-kpi:nth-child(2), .exp-hero-cell:nth-child(2) { animation-delay: .15s; }
@@ -562,7 +562,7 @@ svg.exp-stack { width: 100%; height: 112px; display: block; overflow: visible; }
   from { opacity: 0; transform: translateX(-6px); }
   to { opacity: 1; transform: none; }
 }
-.exp-rows > * { animation: moRow .26s var(--mo-ease) both; }
+.exp-rows > * { animation: moRow .26s var(--mo-ease) backwards; }
 .exp-rows > *:nth-child(1) { animation-delay: .02s; }
 .exp-rows > *:nth-child(2) { animation-delay: .05s; }
 .exp-rows > *:nth-child(3) { animation-delay: .08s; }
@@ -572,12 +572,12 @@ svg.exp-stack { width: 100%; height: 112px; display: block; overflow: visible; }
 .exp-rows > *:nth-child(n+7) { animation-delay: .2s; }
 
 /* bars and rings draw themselves in */
-svg.exp-stack rect { transform-box: fill-box; transform-origin: 50% 100%; animation: moBarRise .5s var(--mo-ease-out) both; }
+svg.exp-stack rect { transform-box: fill-box; transform-origin: 50% 100%; animation: moBarRise .5s var(--mo-ease-out) backwards; }
 @keyframes moBarRise { from { transform: scaleY(0); opacity: .4; } to { transform: scaleY(1); opacity: 1; } }
-svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-out) both; }
+svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-out) backwards; }
 @keyframes moRing { from { opacity: 0; } to { opacity: 1; } }
 .exp-baritem-fill { animation-duration: .55s; }
-.exp-share-track > * { animation: moShare .55s var(--mo-ease-out) both; }
+.exp-share-track > * { animation: moShare .55s var(--mo-ease-out) backwards; }
 @keyframes moShare { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* the month total and the tiles count up; the number is set by script */
@@ -667,7 +667,7 @@ svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-
   border-radius: 12px;
   background: rgba(255, 255, 255, .04);
   border: 1px solid rgba(255, 255, 255, .05);
-  animation: moRise .34s var(--mo-ease) .12s both;
+  animation: moRise .34s var(--mo-ease) .12s backwards;
 }
 .exp-vs-label { font-size: 11.5px; color: var(--ink-3); }
 .exp-vs-value { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
@@ -679,7 +679,7 @@ svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-
   from { opacity: 0; transform: scale(.9); }
   to { opacity: 1; transform: none; }
 }
-.exp-cal-cell { animation: moCell .28s var(--mo-ease) both; }
+.exp-cal-cell { animation: moCell .28s var(--mo-ease) backwards; }
 .exp-cal-cell:nth-child(1) { animation-delay: .01s; }
 .exp-cal-cell:nth-child(2) { animation-delay: .02s; }
 .exp-cal-cell:nth-child(3) { animation-delay: .03s; }
@@ -696,7 +696,7 @@ svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
-.exp-legend-item, .exp-catrow, .exp-line { animation: moFade .26s var(--mo-ease) both; }
+.exp-legend-item, .exp-catrow, .exp-line { animation: moFade .26s var(--mo-ease) backwards; }
 .exp-legend-item:nth-child(2), .exp-catrow:nth-child(2) { animation-delay: .03s; }
 .exp-legend-item:nth-child(3), .exp-catrow:nth-child(3) { animation-delay: .06s; }
 .exp-legend-item:nth-child(4), .exp-catrow:nth-child(4) { animation-delay: .09s; }
@@ -715,7 +715,7 @@ svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-
   from { transform: translateY(3px); opacity: .6; }
   to { transform: none; opacity: 1; }
 }
-.exp-hero-value { animation: moSettle .3s var(--mo-ease) both; }
+.exp-hero-value { animation: moSettle .3s var(--mo-ease) backwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .exp-vs, .exp-cal-cell, .exp-legend-item, .exp-catrow, .exp-line, .exp-hero-value,
@@ -734,6 +734,140 @@ svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-
   border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--ink-3);
-  animation: moFade .3s var(--mo-ease) .2s both;
+  animation: moFade .3s var(--mo-ease) .2s backwards;
 }
 .exp-cal-foot b { color: var(--ink); font-weight: 600; }
+
+/* ================= native app shell ================= */
+:root {
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
+  --r-sheet: 24px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+/* money is always tabular so digits never jitter */
+.exp-hero-value, .exp-kpi-value, .exp-row-value, .exp-catrow-value, .exp-line-value,
+.exp-legend-item b, .exp-ring-value, .exp-hero-cell-value, .exp-hero-item-amt,
+.exp-baritem-top b, .exp-share-value, .exp-cal-amt, .exp-vs-value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* sticky, shrinking header */
+.exp-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  padding-top: calc(6px + var(--safe-t));
+  background: var(--bg);
+  transition: padding .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease;
+}
+.exp-appbar.is-compact {
+  padding-top: calc(2px + var(--safe-t));
+  padding-bottom: 4px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.45);
+}
+.exp-appbar-title { transition: font-size .2s cubic-bezier(.2,.8,.2,1); }
+.exp-appbar.is-compact .exp-appbar-title { font-size: 17px; }
+.exp-appbar.is-compact .exp-appbar-sub { font-size: 10.5px; opacity: .75; }
+.exp-appbar.is-compact .exp-refresh { transform: scale(.9); }
+
+/* the month stays reachable while scrolling */
+.exp-monthchips {
+  position: sticky;
+  top: calc(52px + var(--safe-t));
+  z-index: 35;
+  background: linear-gradient(180deg, var(--bg) 72%, rgba(14,13,12,0));
+  padding-bottom: 6px;
+}
+
+/* bottom tab bar: icons over labels, content scrolls under it */
+.exp-tabs-bottom {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + var(--safe-b));
+  z-index: 70;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  padding: 6px;
+  border-radius: 22px;
+  background: rgba(23, 21, 20, .93);
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+}
+.exp-tabs-bottom .exp-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 50px;
+  padding: 6px 2px;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-decoration: none;
+  transition: color .18s ease, background .18s ease, transform .18s cubic-bezier(.2,.8,.2,1);
+}
+.exp-tabs-bottom .exp-tab.active,
+.exp-tabs-bottom .exp-tab[aria-current="page"] {
+  color: var(--acc);
+  background: rgba(124, 227, 196, .12);
+}
+.exp-tabs-bottom .exp-tab:active { transform: scale(.94); }
+.exp-tab-ico { width: 22px; height: 22px; display: block; }
+.exp-tabs-bottom .exp-tab.active .exp-tab-ico,
+.exp-tabs-bottom .exp-tab[aria-current="page"] .exp-tab-ico { filter: drop-shadow(0 0 7px rgba(124, 227, 196, .45)); }
+.exp-tab-txt { line-height: 1; }
+
+@media (max-width: 760px) {
+  .exp-tabs:not(.exp-tabs-bottom) { display: none; }
+  .exp-page { padding-bottom: calc(92px + var(--safe-b)); }
+  .exp-page > .exp-appbar { padding-top: calc(4px + var(--safe-t)); }
+}
+
+/* a day opens as a panel: it slides in and settles, the way an app sheet reads */
+@keyframes sheetIn { from { opacity: 0; transform: translateY(-8px) scale(.99); } to { opacity: 1; transform: none; } }
+@media (max-width: 760px) {
+  .exp-day-wrap > .exp-day-open {
+    border-radius: 18px !important;
+    background: var(--surf-2) !important;
+    box-shadow: inset 0 0 0 1px var(--line), 0 10px 26px rgba(0, 0, 0, .35);
+    animation: sheetIn .3s cubic-bezier(.16, .84, .3, 1) both;
+  }
+}
+
+/* pull to refresh indicator */
+.exp-pull {
+  position: fixed;
+  left: 50%;
+  top: calc(10px + var(--safe-t));
+  transform: translateX(-50%) translateY(-40px);
+  z-index: 90;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: var(--surf-3);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease, transform .18s cubic-bezier(.2,.8,.2,1);
+}
+.exp-pull.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-day-wrap > .exp-day-open, .exp-day-wrap::before, .exp-pull { animation: none !important; transition: none !important; }
+}
+
+/* keep the page from becoming a containing block, so sheets anchor to the screen */
+.exp-page { transform: none !important; }
