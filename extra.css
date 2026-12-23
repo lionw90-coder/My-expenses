@@ -655,3 +655,71 @@ svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-
 @media (prefers-reduced-motion: reduce) {
   .exp-cal-cell { transition: none !important; }
 }
+
+/* ---------- the week-over-week strip in the hero ---------- */
+.exp-vs {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .05);
+  animation: moRise .34s var(--mo-ease) .12s both;
+}
+.exp-vs-label { font-size: 11.5px; color: var(--ink-3); }
+.exp-vs-value { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.exp-vs-value.is-up { color: var(--warn); }
+.exp-vs-value.is-down { color: var(--acc); }
+
+/* ---------- more motion: calendar and category rows ---------- */
+@keyframes moCell {
+  from { opacity: 0; transform: scale(.9); }
+  to { opacity: 1; transform: none; }
+}
+.exp-cal-cell { animation: moCell .28s var(--mo-ease) both; }
+.exp-cal-cell:nth-child(1) { animation-delay: .01s; }
+.exp-cal-cell:nth-child(2) { animation-delay: .02s; }
+.exp-cal-cell:nth-child(3) { animation-delay: .03s; }
+.exp-cal-cell:nth-child(4) { animation-delay: .04s; }
+.exp-cal-cell:nth-child(5) { animation-delay: .05s; }
+.exp-cal-cell:nth-child(6) { animation-delay: .06s; }
+.exp-cal-cell:nth-child(7) { animation-delay: .07s; }
+.exp-cal-cell:nth-child(n+8) { animation-delay: .09s; }
+.exp-cal-cell:nth-child(n+15) { animation-delay: .12s; }
+.exp-cal-cell:nth-child(n+22) { animation-delay: .15s; }
+.exp-cal-cell:nth-child(n+29) { animation-delay: .18s; }
+
+@keyframes moFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.exp-legend-item, .exp-catrow, .exp-line { animation: moFade .26s var(--mo-ease) both; }
+.exp-legend-item:nth-child(2), .exp-catrow:nth-child(2) { animation-delay: .03s; }
+.exp-legend-item:nth-child(3), .exp-catrow:nth-child(3) { animation-delay: .06s; }
+.exp-legend-item:nth-child(4), .exp-catrow:nth-child(4) { animation-delay: .09s; }
+.exp-legend-item:nth-child(5), .exp-catrow:nth-child(5) { animation-delay: .12s; }
+.exp-legend-item:nth-child(n+6), .exp-catrow:nth-child(n+6) { animation-delay: .15s; }
+
+/* the live dot breathes, slowly */
+@keyframes moPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 227, 196, .5); }
+  50% { box-shadow: 0 0 0 5px rgba(124, 227, 196, 0); }
+}
+.exp-appbar .exp-dot, .exp-appbar span[style*="background"] { animation: moPulse 2.6s ease-in-out infinite; }
+
+/* a card that changes month gives a soft settle */
+@keyframes moSettle {
+  from { transform: translateY(3px); opacity: .6; }
+  to { transform: none; opacity: 1; }
+}
+.exp-hero-value { animation: moSettle .3s var(--mo-ease) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-vs, .exp-cal-cell, .exp-legend-item, .exp-catrow, .exp-line, .exp-hero-value,
+  .exp-appbar .exp-dot, .exp-appbar span[style*="background"] {
+    animation: none !important;
+  }
+}
