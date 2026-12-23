@@ -723,3 +723,17 @@ svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-
     animation: none !important;
   }
 }
+
+/* the weekday line under the calendar */
+.exp-cal-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink-3);
+  animation: moFade .3s var(--mo-ease) .2s both;
+}
+.exp-cal-foot b { color: var(--ink); font-weight: 600; }
