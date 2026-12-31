@@ -7,20 +7,20 @@
 <meta name="theme-color" content="#0E0D0C">
 <meta name="robots" content="noindex, nofollow">
 <title>My expenses</title>
-<link rel="manifest" href="manifest.webmanifest?v=30">
-<link rel="icon" href="favicon-32.png?v=30" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=30">
+<link rel="manifest" href="manifest.webmanifest?v=31">
+<link rel="icon" href="favicon-32.png?v=31" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=31">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Expenses">
-<link rel="stylesheet" href="base.css?v=30">
-<link rel="stylesheet" href="extra.css?v=30">
-<script>window.__BUILD="30";</script>
+<link rel="stylesheet" href="base.css?v=31">
+<link rel="stylesheet" href="extra.css?v=31">
+<script>window.__BUILD="31";</script>
 </head>
 <body>
 <div id="root"></div>
-<script src="main.js?v=30"></script>
+<script src="main.js?v=31"></script>
 <script>
 /* A phone can keep this page cached for a few minutes after a new build ships.
    So on every load we ask for a fresh copy of this file (cache-busted), read the
@@ -165,29 +165,9 @@
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=30").catch(function () {});
+    navigator.serviceWorker.register("sw.js?v=31").catch(function () {});
   });
 }
-</script>
-<script>
-/* The December review is its own page. This puts its door in the header on every
-   screen and keeps it there when the app redraws. */
-(function () {
-  var HREF = "review.html";
-  var css = document.createElement("style");
-  css.textContent = ".rv-entry{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:999px;background:rgba(124,227,196,.12);border:1px solid rgba(124,227,196,.38);color:#7CE3C4;font-size:11.5px;font-weight:700;letter-spacing:.02em;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .13s cubic-bezier(.2,.8,.2,1),background .2s ease}.rv-entry:active{transform:scale(.96);background:rgba(124,227,196,.2)}";
-  document.head.appendChild(css);
-  function add() {
-    var box = document.querySelectorAll(".exp-appbar-actions");
-    for (var i = 0; i < box.length; i++) {
-      if (!box[i].querySelector("a.rv-entry")) {
-        box[i].insertAdjacentHTML("afterbegin", '<a class="rv-entry" href="' + HREF + '">Dec review</a>');
-      }
-    }
-  }
-  add();
-  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
-})();
 </script>
 </body>
 </html>
