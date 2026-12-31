@@ -169,5 +169,25 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<script>
+/* The December review is its own page. This puts its door in the header on every
+   screen and keeps it there when the app redraws. */
+(function () {
+  var HREF = "review.html";
+  var css = document.createElement("style");
+  css.textContent = ".rv-entry{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:999px;background:rgba(124,227,196,.12);border:1px solid rgba(124,227,196,.38);color:#7CE3C4;font-size:11.5px;font-weight:700;letter-spacing:.02em;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .13s cubic-bezier(.2,.8,.2,1),background .2s ease}.rv-entry:active{transform:scale(.96);background:rgba(124,227,196,.2)}";
+  document.head.appendChild(css);
+  function add() {
+    var box = document.querySelectorAll(".exp-appbar-actions");
+    for (var i = 0; i < box.length; i++) {
+      if (!box[i].querySelector("a.rv-entry")) {
+        box[i].insertAdjacentHTML("afterbegin", '<a class="rv-entry" href="' + HREF + '">Dec review</a>');
+      }
+    }
+  }
+  add();
+  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>

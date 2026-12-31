@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E0D0C">
+<meta name="robots" content="noindex, nofollow">
+<title>December review</title>
+<link rel="manifest" href="manifest.webmanifest?v=30">
+<link rel="icon" href="favicon-32.png?v=30" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=30">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<link rel="stylesheet" href="base.css?v=30">
+<link rel="stylesheet" href="extra.css?v=30">
+<link rel="stylesheet" href="review.css?v=30">
+</head>
+<body>
+<div id="root">
+  <main class="file-card">
+  <div class="exp-page">
+
+    <header class="exp-appbar">
+      <div class="exp-appbar-text">
+        <span class="exp-appbar-kicker">December 2026</span>
+        <h1 class="exp-appbar-title">Month review</h1>
+        <span class="exp-appbar-sub" id="rv-sub">Reading your sheet&hellip;</span>
+      </div>
+      <div class="exp-appbar-actions">
+        <button type="button" class="exp-refresh" id="rv-refresh" aria-label="Read the sheet again">&#8635;</button>
+      </div>
+    </header>
+
+    <section class="exp-card exp-hero" id="rv-hero">
+      <span class="exp-hero-label">Out of your account &middot; December</span>
+      <span class="exp-hero-value" id="rv-totalout">&mdash;</span>
+      <div class="exp-hero-split" style="display:grid;grid-template-columns:1fr 1fr;gap:10px" id="rv-tiles"></div>
+      <p class="file-caption" id="rv-hero-note"></p>
+    </section>
+
+    <section class="exp-card">
+      <header class="exp-card-head"><div class="exp-card-titles">
+        <span class="exp-card-label">The month in one line</span>
+        <h2 class="exp-card-title">Income vs out</h2>
+      </div></header>
+      <div class="exp-lines" id="rv-income"></div>
+      <div class="rv-gap"></div>
+      <div class="exp-lines" id="rv-cash"></div>
+      <p class="exp-note rv-after" id="rv-income-note"></p>
+    </section>
+
+    <section class="exp-card">
+      <header class="exp-card-head"><div class="exp-card-titles">
+        <span class="exp-card-label">Where it went</span>
+        <h2 class="exp-card-title">Every category</h2>
+      </div></header>
+      <div class="exp-donut-wrap">
+        <div class="exp-donut" id="rv-donut"><div class="exp-donut-hole"><span>Spent</span><strong id="rv-donut-total">&mdash;</strong></div></div>
+        <div class="exp-donut-legend" id="rv-legend"></div>
+      </div>
+      <div class="exp-catrows" id="rv-cats"></div>
+    </section>
+
+    <section class="exp-card">
+      <header class="exp-card-head"><div class="exp-card-titles">
+        <span class="exp-card-label">Under the categories</span>
+        <h2 class="exp-card-title">Every sub-category</h2>
+      </div></header>
+      <div class="exp-catrows" id="rv-subs"></div>
+    </section>
+
+    <section class="exp-card">
+      <header class="exp-card-head"><div class="exp-card-titles">
+        <span class="exp-card-label">Biggest single rows</span>
+        <h2 class="exp-card-title">Top 5 purchases</h2>
+      </div></header>
+      <div class="exp-rows" id="rv-top"></div>
+      <p class="exp-note rv-after" id="rv-top-note"></p>
+    </section>
+
+    <section class="exp-card">
+      <header class="exp-card-head"><div class="exp-card-titles">
+        <span class="exp-card-label">Your days</span>
+        <h2 class="exp-card-title">Spending per day</h2>
+      </div></header>
+      <div class="exp-kpis rv-kpis" id="rv-daykpis"></div>
+      <div id="rv-chart"></div>
+      <p class="exp-note rv-after" id="rv-days-note"></p>
+    </section>
+
+    <section class="exp-card">
+      <header class="exp-card-head"><div class="exp-card-titles">
+        <span class="exp-card-label">The shape of the month</span>
+        <h2 class="exp-card-title">Food, transport, the rest</h2>
+      </div></header>
+      <div class="exp-shares" id="rv-mix"></div>
+    </section>
+
+    <section class="exp-card">
+      <header class="exp-card-head"><div class="exp-card-titles">
+        <span class="exp-card-label">What actually moved</span>
+        <h2 class="exp-card-title">Savings, loans, charity</h2>
+      </div></header>
+      <div class="exp-lines" id="rv-moved"></div>
+      <p class="exp-note rv-after" id="rv-moved-note"></p>
+    </section>
+
+    <section class="exp-card rv-plan">
+      <header class="exp-card-head"><div class="exp-card-titles">
+        <span class="exp-card-label">January</span>
+        <h2 class="exp-card-title">What to work on</h2>
+      </div></header>
+      <div id="rv-suggest"></div>
+      <div class="rv-plan-total" id="rv-plan-total"></div>
+      <p class="exp-note rv-after" id="rv-plan-note"></p>
+    </section>
+
+    <section class="exp-card">
+      <header class="exp-card-head"><div class="exp-card-titles">
+        <span class="exp-card-label">Read this too</span>
+        <h2 class="exp-card-title">What is missing or a guess</h2>
+      </div></header>
+      <ul class="rv-notes" id="rv-honest"></ul>
+    </section>
+
+  </div>
+  </main>
+
+  <nav class="exp-tabs exp-tabs-bottom" aria-label="Pages">
+      <a class="exp-tab" href="index.html#/">
+        <svg class="exp-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.6 12 4l8 6.6V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"></path></svg>
+        <span class="exp-tab-txt">Overview</span>
+      </a>
+      <a class="exp-tab" href="index.html#/categories">
+        <svg class="exp-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9a9 9 0 1 0-9-9zM12 3a9 9 0 1 1-9 9"></path></svg>
+        <span class="exp-tab-txt">Categories</span>
+      </a>
+      <a class="exp-tab" href="index.html#/daily">
+        <svg class="exp-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16M8 3.5v3M16 3.5v3M5 8h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"></path></svg>
+        <span class="exp-tab-txt">Daily</span>
+      </a>
+      <a class="exp-tab" href="index.html#/transactions">
+        <svg class="exp-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"></path></svg>
+        <span class="exp-tab-txt">Rows</span>
+      </a>
+      <a class="exp-tab" href="index.html#/stats">
+        <svg class="exp-tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M22 20H2"></path></svg>
+        <span class="exp-tab-txt">Stats</span>
+      </a>
+    </nav>
+
+</div>
+<script src="review.js?v=30"></script>
+</body>
+</html>
