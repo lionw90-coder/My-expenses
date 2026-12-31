@@ -903,13 +903,14 @@ svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-
 .exp-hero-value {
   display: block;
   margin-top: 8px;
-  font-size: clamp(40px, 13.5vw, 54px);
+  font-size: clamp(28px, 10.5vw, 44px);
   line-height: 1.04;
-  letter-spacing: -.025em;
+  letter-spacing: -.03em;
   font-weight: 700;
+  white-space: nowrap;
   transition: font-size .28s cubic-bezier(.2, .8, .2, 1);
 }
-.exp-hero.is-collapsed .exp-hero-value { font-size: clamp(28px, 8.5vw, 34px); }
+.exp-hero.is-collapsed .exp-hero-value { font-size: clamp(22px, 7.5vw, 30px); }
 .exp-hero-tap {
   display: block;
   margin-top: 6px;
