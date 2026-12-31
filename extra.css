@@ -935,3 +935,12 @@ svg.exp-ring circle, svg.exp-donut circle { animation: moRing .6s var(--mo-ease-
 @media (prefers-reduced-motion: reduce) {
   .exp-hero-body, .exp-hero-value, .exp-hero-chev { transition: none !important; }
 }
+
+/* the hero label keeps its small-caps look inside the toggle */
+.exp-hero .exp-hero-label {
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--acc);
+}
