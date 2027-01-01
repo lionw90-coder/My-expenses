@@ -59,7 +59,7 @@ function hub() {
   ]));
 
   wrap.appendChild(el("p", { class: "muted", style: { fontSize: "11px", textAlign: "center", padding: "4px 0 8px" } },
-    "MyExpenses 2.0 \u00b7 reads your shared Google Sheet directly. No key, no account, nothing stored on a server."));
+    "Mizan \u00b7 reads your shared Google Sheet directly. No key, no account, nothing stored on a server."));
   U.stagger(Array.prototype.slice.call(wrap.children), 30);
   return wrap;
 }
@@ -245,7 +245,7 @@ function preferencesPage() {
   ]));
   wrap.appendChild(group("About", [
     el("div", { style: { padding: "12px 0", fontSize: "12.5px", lineHeight: "1.6" } }, [
-      el("div", { style: { fontWeight: "650" } }, "MyExpenses 2.0"),
+      el("div", { style: { fontWeight: "650" } }, "Mizan"),
       el("div", { class: "muted", style: { fontSize: "12px", marginTop: "2px" } }, "Design system, home, daily, analytics and transactions rebuilt. Budgets, goals and the recurring-expense section come next."),
       el("a", { class: "textlink", href: "legacy.html", style: { paddingLeft: "0", marginTop: "6px" } }, "Open the previous version (v32)")
     ])
