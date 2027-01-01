@@ -177,7 +177,7 @@ var store = {
 /* ------------------------------------------------------------- category look */
 var CAT_COLOR = {
   "Housing": "#8FA6EA", "Transport": "#6CC4E0", "Food & Drinks": "#E8B46A",
-  "Family": "#E0A3C4", "Health": "#A9D18C", "Charity": "#D8B26A",
+  "Family": "#E0A3C4", "Health": "#A9D18C", "Sadaqah": "#D8B26A",
   "Clothing": "#F0A0A0", "Entertainment": "#BDAEE8", "Bills & Subscriptions": "#45E6B0",
   "Groceries & Home": "#B8CF8A", "Work": "#86D3C4", "Savings": "#8B8CFF",
   "Receivables": "#FFB457", "Payables": "#FF647C", "Other": "#94A3B8"
@@ -185,7 +185,7 @@ var CAT_COLOR = {
 var CAT_ICON = {
   "Food & Drinks": "receipt", "Transport": "layers", "Housing": "home", "Family": "gift",
   "Clothing": "tag", "Health": "target", "Entertainment": "sparkles",
-  "Bills & Subscriptions": "card", "Groceries & Home": "grid", "Charity": "gift",
+  "Bills & Subscriptions": "card", "Groceries & Home": "grid", "Sadaqah": "gift",
   "Work": "card", "Savings": "piggy", "Receivables": "coins", "Payables": "coins", "Other": "tag"
 };
 var FALLBACK = ["#6FD9BD", "#8FA6EA", "#E8B46A", "#F0A0A0", "#A9D18C", "#BDAEE8", "#6CC4E0", "#E0A3C4"];
