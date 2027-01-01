@@ -42,8 +42,8 @@ function hub() {
   ]));
 
   wrap.appendChild(group("Planning", [
-    rowItem("target", "Budgets", "Category limits and alerts", function () {}, { disabled: true, pill: "Next update", pillTone: "info" }),
-    rowItem("gift", "Financial goals", "Save toward a target", function () {}, { disabled: true, pill: "Next update", pillTone: "info" }),
+    rowItem("target", "Budgets", budgetSub(), function () { U.navigate("/more/budgets"); }, { color: "#45E6B0" }),
+    rowItem("gift", "Financial goals", goalsSub(), function () { U.navigate("/more/goals"); }, { color: "#8B8CFF" }),
     rowItem("tag", "Categories", "Every category and sub-category", function () { U.navigate("/analytics"); })
   ]));
 
@@ -59,9 +59,23 @@ function hub() {
   ]));
 
   wrap.appendChild(el("p", { class: "muted", style: { fontSize: "11px", textAlign: "center", padding: "4px 0 8px" } },
-    "Mizan \u00b7 reads your shared Google Sheet directly. No key, no account, nothing stored on a server."));
+    "MyExpenses 2.0 \u00b7 reads your shared Google Sheet directly. No key, no account, nothing stored on a server."));
   U.stagger(Array.prototype.slice.call(wrap.children), 30);
   return wrap;
+}
+function budgetSub() {
+  var P = global.Plan; if (!P) return "Category limits and alerts";
+  var b = P.budgets(), n = Object.keys(b.categories).length;
+  if (!b.monthly && !n) return "No budget set yet";
+  return (b.monthly ? A.money(b.monthly) + " a month" : "No monthly total") + (n ? " \u00b7 " + n + (n === 1 ? " category limit" : " category limits") : "");
+}
+function goalsSub() {
+  var P = global.Plan; if (!P) return "Save toward a target";
+  var g = P.goals();
+  if (!g.length) return "No goals yet";
+  var saved = g.reduce(function (a, x) { return a + (Number(x.saved) || 0); }, 0);
+  var target = g.reduce(function (a, x) { return a + (Number(x.target) || 0); }, 0);
+  return A.money(saved) + " of " + A.money(target) + " \u00b7 " + g.length + (g.length === 1 ? " goal" : " goals");
 }
 function lastRead() {
   if (!A.State.fetchedAt) return "\u2014";
@@ -245,8 +259,8 @@ function preferencesPage() {
   ]));
   wrap.appendChild(group("About", [
     el("div", { style: { padding: "12px 0", fontSize: "12.5px", lineHeight: "1.6" } }, [
-      el("div", { style: { fontWeight: "650" } }, "Mizan"),
-      el("div", { class: "muted", style: { fontSize: "12px", marginTop: "2px" } }, "Design system, home, daily, analytics and transactions rebuilt. Budgets, goals and the recurring-expense section come next."),
+      el("div", { style: { fontWeight: "650" } }, "MyExpenses 2.0"),
+      el("div", { class: "muted", style: { fontSize: "12px", marginTop: "2px" } }, "Home, Daily, Analytics, Transactions, Smart Coach, budgets and goals rebuilt. Recurring-expense detection and the duplicate review come next."),
       el("a", { class: "textlink", href: "legacy.html", style: { paddingLeft: "0", marginTop: "6px" } }, "Open the previous version (v32)")
     ])
   ]));
