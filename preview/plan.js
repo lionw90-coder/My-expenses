@@ -52,7 +52,7 @@ function statePill(state) {
   return el("span", { class: "pill" }, "No limit");
 }
 function bar(ratio, tone) {
-  var fill = el("i", { class: "bar-fill " + (tone || "ok") });
+  var fill = el("div", { class: "bar-fill " + (tone || "ok") });
   var track = el("div", { class: "bar-track" }, fill);
   requestAnimationFrame(function () { fill.style.width = Math.min(100, Math.max(0, ratio * 100)) + "%"; });
   return track;
