@@ -1,8 +1,8 @@
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;
-  src:url(inter-latin.woff2) format("woff2");
+  src:url(fonts/inter-latin.woff2) format("woff2");
   unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;
-  src:url(inter-latin-ext.woff2) format("woff2");
+  src:url(fonts/inter-latin-ext.woff2) format("woff2");
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;}
 
 /* ============================================================ design system */
@@ -273,7 +273,7 @@ h1,h2,h3,h4,p{margin:0}
 .seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid var(--border);overflow-x:auto;scrollbar-width:none;max-width:100%;min-width:0;-webkit-overflow-scrolling:touch}
 .seg::-webkit-scrollbar{display:none}
 .seg button{
-  flex:1 1 0;min-width:0;height:30px;padding:0 8px;border-radius:9px;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;
+  flex:0 0 auto;height:30px;padding:0 9px;border-radius:9px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;
   transition:background var(--t-sm) var(--ease),color var(--t-sm) ease,transform var(--t-tap) var(--ease)
 }
 .seg button.is-on{background:var(--elev-2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.05) inset}
@@ -382,6 +382,27 @@ h1,h2,h3,h4,p{margin:0}
 .navtab.is-on .nt-ico::before{opacity:1;transform:scale(1)}
 .navtab.is-on .nt-ico{transform:translateY(-1px)}
 .navtab:active .nt-ico{transform:scale(.9)}
+
+.nt-badge{
+  position:absolute;top:-1px;right:1px;min-width:15px;height:15px;padding:0 4px;border-radius:99px;
+  background:var(--accent);color:#062018;font-size:9.5px;font-weight:800;line-height:15px;text-align:center;
+  box-shadow:0 0 0 2px rgba(12,18,27,.9)
+}
+.navtab .nt-ico{overflow:visible}
+
+/* ============================================================= smart coach */
+.coach-section{display:flex;flex-direction:column;gap:12px}
+.coach-card .card-head{margin-bottom:8px}
+.coach-body{font-size:12.5px;line-height:1.6;color:var(--text-2);margin:2px 0 12px}
+.coach-figures{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.coach-fig{padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--border)}
+.coach-fig .cf-lab{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.coach-fig .cf-val{font-size:13.5px;font-weight:700;margin-top:2px;letter-spacing:-.02em}
+.coach-actions{display:flex;gap:6px;flex-wrap:wrap}
+.coach-actions .chip{height:30px;font-size:11.5px;padding:0 10px}
+.coach-method{font-size:11.5px;line-height:1.6;color:var(--muted);margin:4px 0}
+.coach-details .label{margin-top:10px}
+.coach-home .row-title{font-size:13px;font-weight:600}
 
 /* ============================================================== utilities */
 .muted{color:var(--muted)}

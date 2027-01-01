@@ -28,13 +28,13 @@ function group(title, items) {
 
 /* ------------------------------------------------------------------ hub */
 function hub() {
-  var iso = A.todayISO();
-  var month = A.monthOf(iso);
+  var month = A.activeMonth();
   var m = MX.moneyOut(A.monthRows(month));
   var recv = MX.receivables(A.monthRows(month));
   var wrap = el("div", { class: "stack", style: { gap: "14px" } });
 
   wrap.appendChild(group("Money", [
+    rowItem("list", "Transactions", A.State.tx.length + " rows \u00b7 search and filters", function () { U.navigate("/transactions"); }),
     rowItem("piggy", "Savings", A.money(m.savings) + " set aside this month", function () { U.navigate("/more/savings"); }, { color: "#8B8CFF" }),
     rowItem("coins", "Receivables", recv.outstanding ? A.money(recv.outstanding) + " owed to you" : "Nothing outstanding", function () { U.navigate("/more/receivables"); }, { color: "#FFB457" }),
     rowItem("card", "Payables", m.payables ? A.money(m.payables) + " you owe" : "Nothing owed", function () { U.navigate("/more/payables"); }, { color: "#FF647C" }),

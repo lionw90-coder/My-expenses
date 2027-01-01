@@ -178,18 +178,23 @@ function paintShell() {
 }
 function paintNav() {
   if (!navEl) return;
-  var tabs = [["/", "Home", "home"], ["/daily", "Daily", "calendar"], ["/analytics", "Analytics", "analytics"], ["/transactions", "Transactions", "list"], ["/more", "More", "more"]];
+  var tabs = [["/", "Home", "home"], ["/daily", "Daily", "calendar"], ["/analytics", "Analytics", "analytics"], ["/coach", "Coach", "brain"], ["/more", "More", "more"]];
+  var pending = (global.Coach && global.Coach.pendingCount) ? global.Coach.pendingCount() : 0;
   U.clear(navEl);
   tabs.forEach(function (t) {
     var on = State.route === t[0] ||
-      (t[0] === "/analytics" && State.route === "/categories") ||
-      (t[0] === "/more" && State.route.indexOf("/more") === 0);
+      (t[0] === "/analytics" && (State.route === "/categories" || State.route === "/stats")) ||
+      (t[0] === "/coach" && State.route === "/smart-coach") ||
+      (t[0] === "/more" && (State.route.indexOf("/more") === 0 || State.route === "/transactions" || State.route === "/rows"));
     var btn = el("button", {
       class: "navtab" + (on ? " is-on" : ""), type: "button",
       "aria-label": t[1], "aria-current": on ? "page" : null,
       onclick: function () { U.haptic(6); U.navigate(t[0]); }
     }, [
-      el("span", { class: "nt-ico" }, U.icon(t[2], 21, on ? 2 : 1.7)),
+      el("span", { class: "nt-ico" }, [
+        U.icon(t[2], 21, on ? 2 : 1.7),
+        (t[0] === "/coach" && pending > 0) ? el("span", { class: "nt-badge", "aria-label": pending + " new recommendations" }, String(pending)) : null
+      ]),
       el("span", { class: "nt-lab" }, t[1])
     ]);
     navEl.appendChild(btn);
@@ -643,6 +648,10 @@ registerPage("/", function () {
   }
   wrap.appendChild(heroCard(month));
   wrap.appendChild(quickStats(month));
+  if (global.Coach && global.Coach.homeCard) {
+    var coachCard = global.Coach.homeCard();
+    if (coachCard) wrap.appendChild(coachCard);
+  }
   wrap.appendChild(recentCard(month));
   wrap.appendChild(categoryCard(month));
   var cards = wrap.querySelectorAll(".hero,.qcard,.card");
