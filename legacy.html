@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E0D0C">
+<meta name="robots" content="noindex, nofollow">
+<title>My expenses</title>
+<link rel="manifest" href="manifest.webmanifest?v=33">
+<link rel="icon" href="favicon-32.png?v=33" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<link rel="stylesheet" href="base.css?v=33">
+<link rel="stylesheet" href="extra.css?v=33">
+<script>window.__BUILD="33";</script>
+</head>
+<body>
+<div id="root"></div>
+<script src="main.js?v=33"></script>
+<script>
+/* A phone can keep this page cached for a few minutes after a new build ships.
+   So on every load we ask for a fresh copy of this file (cache-busted), read the
+   build stamp out of it, and reload once onto the new one if it differs. */
+(function () {
+  if (!("fetch" in window)) return;
+  window.setTimeout(function () {
+    fetch("?cb=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.text() : ""; })
+      .then(function (t) {
+        var m = /__BUILD="([^"]+)"/.exec(t);
+        if (!m || !m[1] || String(m[1]) === String(window.__BUILD)) return;
+        var u = location.pathname + "?v=" + encodeURIComponent(m[1]);
+        if (location.hash) u += location.hash;
+        location.replace(u);
+      })
+      .catch(function () {});
+  }, 1200);
+})();
+</script>
+<script>
+/* numbers count up once, when the sheet has landed.
+   It writes into the app's own text node (never replaces it), so the app keeps
+   control of the number and any later update wins. */
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  function fmt(n, dec) {
+    return n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+  }
+  function animate(el) {
+    if (el.dataset.moCounted) return;
+    var tn = el.firstChild;
+    if (!tn || tn.nodeType !== 3) return;
+    var raw = tn.nodeValue.trim();
+    var m = raw.match(/^(EGP\s*)?(\d[\d,]*(?:\.\d+)?)$/);
+    if (!m) return;
+    var pre = m[1] || "", num = m[2];
+    var dec = (num.split(".")[1] || "").length;
+    var target = parseFloat(num.replace(/,/g, ""));
+    if (!isFinite(target) || target < 1) return;
+    el.dataset.moCounted = "1";
+    var start = performance.now(), dur = 620, last = tn.nodeValue;
+    function step(t) {
+      if (tn.nodeValue !== last) return;   /* the app re-rendered: its number stands */
+      var p = Math.min(1, (t - start) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      if (p >= 1) { tn.nodeValue = raw; return; }
+      last = pre + fmt(target * e, dec);
+      tn.nodeValue = last;
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  function scan() {
+    var list = document.querySelectorAll(".exp-hero-value,.exp-ring-value");
+    for (var i = 0; i < list.length; i++) animate(list[i]);
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    var sub = document.querySelector(".exp-appbar-sub");
+    var ready = sub && /Live from your sheet/i.test(sub.textContent || "");
+    if (ready || tries > 20) { clearInterval(timer); setTimeout(scan, 150); }
+  }, 150);
+})();
+</script>
+<script>
+/* app shell: shrinking header, pull to refresh, haptics */
+(function () {
+  var hdr = null, pull = null, pulling = false, startY = 0, armed = false;
+  function topOf(e) {
+    if (e && e.target && typeof e.target.scrollTop === "number" && e.target !== document) return e.target.scrollTop;
+    var best = window.scrollY || document.documentElement.scrollTop || 0;
+    var pg = document.querySelector(".exp-page");
+    if (pg && pg.scrollTop > best) best = pg.scrollTop;
+    return best;
+  }
+  function onScroll(e) {
+    if (!hdr) hdr = document.querySelector(".exp-appbar");
+    if (!hdr) return;
+    var y = topOf(e);
+    if (y > 26) hdr.classList.add("is-compact");
+    else hdr.classList.remove("is-compact");
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+
+  function ensurePull() {
+    if (!pull) {
+      pull = document.createElement("div");
+      pull.className = "exp-pull";
+      pull.textContent = "Release to refresh";
+      document.body.appendChild(pull);
+    }
+    return pull;
+  }
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches.length !== 1) return;
+    armed = topOf(e) <= 0;
+    startY = e.touches[0].clientY;
+    pulling = false;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (!armed || e.touches.length !== 1) return;
+    var dy = e.touches[0].clientY - startY;
+    if (dy > 24 && topOf(e) <= 2) {
+      pulling = true;
+      var p = ensurePull();
+      p.textContent = dy > 84 ? "Release to refresh" : "Pull to refresh";
+      p.classList.add("is-on");
+      p.style.transform = "translateX(-50%) translateY(" + Math.min(28, dy - 24) + "px)";
+    }
+  }, { passive: true });
+  document.addEventListener("touchend", function () {
+    var p = pull;
+    if (pulling && p && /Release/.test(p.textContent)) {
+      p.textContent = "Reading your sheet\u2026";
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+      var btn = document.querySelector(".exp-refresh");
+      if (btn) btn.click();
+      else window.location.reload();
+      setTimeout(function () { p.classList.remove("is-on"); p.style.transform = ""; }, 900);
+    } else if (p) {
+      p.classList.remove("is-on");
+      p.style.transform = "";
+    }
+    pulling = false;
+  }, { passive: true });
+
+  /* a short tick on the controls that matter, when the phone can do it */
+  var lastTick = 0;
+  document.addEventListener("pointerdown", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest(".exp-tab, .exp-row-btn, .exp-chip, .file-button, .exp-cal-cell, .exp-hero-cell-btn") : null;
+    if (!t || !navigator.vibrate) return;
+    var now = Date.now();
+    if (now - lastTick < 90) return;
+    lastTick = now;
+    try { navigator.vibrate(8); } catch (_) {}
+  }, { passive: true });
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js?v=33").catch(function () {});
+  });
+}
+</script>
+<script>
+/* The December review is its own page. This puts its door in the header on every
+   screen and keeps it there when the app redraws. */
+(function () {
+  var HREF = "review.html";
+  var css = document.createElement("style");
+  css.textContent = ".rv-entry{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:999px;background:rgba(124,227,196,.12);border:1px solid rgba(124,227,196,.38);color:#7CE3C4;font-size:11.5px;font-weight:700;letter-spacing:.02em;text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:transform .13s cubic-bezier(.2,.8,.2,1),background .2s ease}.rv-entry:active{transform:scale(.96);background:rgba(124,227,196,.2)}";
+  document.head.appendChild(css);
+  function add() {
+    var box = document.querySelectorAll(".exp-appbar-actions");
+    for (var i = 0; i < box.length; i++) {
+      if (!box[i].querySelector("a.rv-entry")) {
+        box[i].insertAdjacentHTML("afterbegin", '<a class="rv-entry" href="' + HREF + '">Dec review</a>');
+      }
+    }
+  }
+  add();
+  new MutationObserver(add).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+</body>
+</html>
