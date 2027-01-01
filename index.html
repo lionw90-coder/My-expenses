@@ -7,27 +7,6 @@
 <meta name="theme-color" content="#090D14">
 <meta name="robots" content="noindex, nofollow">
 <title>Mizan</title>
-<script>
-/* Kill the old My-expenses service worker + its caches so the Mizan build always loads. */
-(function () {
-  try {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.getRegistrations().then(function (rs) {
-        rs.forEach(function (r) { r.unregister(); });
-      }).catch(function () {});
-      if (navigator.serviceWorker.controller && !sessionStorage.getItem("swKilled")) {
-        try { sessionStorage.setItem("swKilled", "1"); } catch (_) {}
-        location.reload();
-      }
-    }
-    if (window.caches && caches.keys) {
-      caches.keys().then(function (ks) {
-        ks.forEach(function (k) { caches.delete(k); });
-      }).catch(function () {});
-    }
-  } catch (_) {}
-})();
-</script>
 <link rel="manifest" href="mizan.webmanifest?v=1">
 <link rel="icon" href="coin-favicon-32.png?v=1" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="coin-apple-touch.png?v=1">
@@ -40,7 +19,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=40"></script>
+<script src="data.js?v=45"></script>
 <script src="ui.js?v=40"></script>
 <script src="app.js?v=40"></script>
 <script src="daily.js?v=40"></script>
