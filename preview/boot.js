@@ -15,8 +15,11 @@ window.addEventListener("hashchange", function () {
 /* Android hardware back: close a sheet first, then step up a level. */
 window.addEventListener("popstate", function () {
   if (U.closeTopSheet()) { history.pushState({ mx: 1 }, ""); return; }
-  var path = U.currentRoute();
-  if (path.indexOf("/more/") === 0) { U.navigate("/more"); }
+  /* A hash change fires popstate too, so this must render the route it landed
+     on rather than redirecting: redirecting here made every /more/... page
+     bounce straight back to /more. Back now returns to the previous hash,
+     which is what the browser already has in its history. */
+  A.renderRoute(U.currentRoute());
 });
 history.pushState({ mx: 1 }, "");
 
