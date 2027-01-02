@@ -41,6 +41,10 @@ function hub() {
     rowItem("wallet", "Monthly income", isFinite(A.State.income) ? A.money(A.State.income) : "Not set yet", function () { A.openIncomeSheet(); }, { color: "#45E6B0" })
   ]));
 
+  wrap.appendChild(group("Card offers", [
+    rowItem("card", "CIB Platinum", "Clothes, food and supermarket offers", function () { U.navigate("/more/offers"); }, { color: "#45E6B0" })
+  ]));
+
   wrap.appendChild(group("Planning", [
     rowItem("target", "Budgets", budgetSub(), function () { U.navigate("/more/budgets"); }, { color: "#45E6B0" }),
     rowItem("gift", "Financial goals", goalsSub(), function () { U.navigate("/more/goals"); }, { color: "#8B8CFF" }),

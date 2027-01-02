@@ -1,0 +1,47 @@
+{
+  "card": "CIB Platinum",
+  "source": "https://www.cibeg.com/en/personal/cib-offers/offers",
+  "updated": "2027-01-02",
+  "notes": [
+    "No instalment offers — not wanted.",
+    "Carrefour 5% cashback is for CIB SHARE cards, not Platinum."
+  ],
+  "groups": [
+    {
+      "id": "clothes",
+      "title": "Clothes",
+      "icon": "tag",
+      "color": "#F0A0A0",
+      "offers": [
+        { "name": "Cizaro", "discount": "10% off", "where": "Online", "terms": "No cap", "ends": "2027-02-28" },
+        { "name": "Jlood", "discount": "10% off", "where": "In store", "terms": "Capped at EGP 500", "ends": "2027-02-28" },
+        { "name": "Femini", "discount": "25% off", "where": "Online", "terms": "Women's", "ends": "2027-02-28" },
+        { "name": "All Basics", "discount": "10% off", "where": "", "terms": "Women's", "ends": "2027-02-28" },
+        { "name": "Top Shoes", "discount": "5% off", "where": "Online", "terms": "", "ends": "2027-02-28" },
+        { "name": "Gogoo Collection", "discount": "5% off", "where": "Online", "terms": "", "ends": "2027-02-28" },
+        { "name": "Pistage", "discount": "5% off", "where": "Online", "terms": "", "ends": "2027-02-28" },
+        { "name": "Noula Leather", "discount": "5% off", "where": "Online and in store", "terms": "In store: minimum EGP 1,500", "ends": "2027-02-28" }
+      ]
+    },
+    {
+      "id": "food",
+      "title": "Food",
+      "icon": "receipt",
+      "color": "#E8B46A",
+      "offers": [
+        { "name": "Subway", "discount": "15% off", "where": "In store", "terms": "", "ends": "2027-02-28" },
+        { "name": "Kavo", "discount": "20% off", "where": "In store", "terms": "", "ends": "2027-02-28" },
+        { "name": "NOLA", "discount": "50% off", "where": "In store", "terms": "Capped at EGP 200 on the discount + free cookie house", "ends": "2027-01-15" }
+      ]
+    },
+    {
+      "id": "supermarket",
+      "title": "Supermarket",
+      "icon": "coins",
+      "color": "#6FD9BD",
+      "offers": [
+        { "name": "C Store", "discount": "10% off", "where": "Online only", "terms": "No minimum, no cap", "ends": "2027-06-30" }
+      ]
+    }
+  ]
+}
