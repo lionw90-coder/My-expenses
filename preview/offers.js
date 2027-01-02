@@ -6,7 +6,7 @@
 var U = global.UI, MX = global.MX;
 var el = U.el;
 
-var state = { data: U.store.get("offers", null), loading: false, error: null };
+var state = { data: U.store.get("offers", null), loading: false, error: null, open: {} };
 
 function load() {
   if (state.loading) return;
@@ -27,9 +27,23 @@ function load() {
 
 function ended(o) { return !!o.ends && o.ends < MX.today(); }
 function dayText(iso) { return iso ? MX.dateText(iso, { format: "dd MMM yyyy" }) : ""; }
+/* "50% off" -> 50, so the best offer is worked out from the file, not written in code. */
+function pct(o) {
+  var m = String(o.discount || "").match(/(\d+(?:\.\d+)?)\s*%/);
+  return m ? parseFloat(m[1]) : -1;
+}
+function bestOf(list) {
+  var best = null;
+  list.forEach(function (o) {
+    if (ended(o)) return;
+    if (!best || pct(o) > pct(best)) best = o;
+  });
+  return best;
+}
+function pctText(o) { var p = pct(o); return p >= 0 ? Math.round(p) + "% off" : (o.discount || ""); }
 
 /* ------------------------------------------------------------------ rows */
-function offerRow(o, color) {
+function offerRow(o) {
   var over = ended(o);
   var line = [o.where, o.terms].filter(Boolean).join(" \u00b7 ");
   return el("div", {
@@ -52,29 +66,122 @@ function offerRow(o, color) {
   ]);
 }
 
-function groupCard(g) {
+/* ------------------------------------------------------------- best offer */
+function bestCard(best, g) {
+  var line = [best.where, best.terms].filter(Boolean).join(" \u00b7 ");
+  var card = el("section", {
+    class: "card",
+    style: {
+      position: "relative",
+      border: "1px solid var(--accent-line)",
+      background: "linear-gradient(180deg, rgba(69,230,176,.075), rgba(69,230,176,.02))",
+      boxShadow: "0 10px 30px -18px rgba(69,230,176,.55)"
+    }
+  }, [
+    el("div", { class: "between" }, [
+      el("span", { class: "pill pos", style: { letterSpacing: ".09em", fontSize: "10px" } }, "BEST OFFER"),
+      el("span", { class: "muted", style: { fontSize: "10.5px", letterSpacing: ".02em" } }, "Highest discount on the card")
+    ]),
+    el("div", { style: { display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "12px", marginTop: "14px" } }, [
+      el("div", { style: { minWidth: "0" } }, [
+        el("div", { style: { fontSize: "18px", fontWeight: "700", letterSpacing: "-.02em", lineHeight: "1.15" } }, best.name),
+        line ? el("div", { style: { fontSize: "11.5px", color: "var(--muted)", marginTop: "4px", lineHeight: "1.45" } }, line) : null
+      ]),
+      el("div", {
+        class: "num",
+        style: { fontSize: "28px", fontWeight: "700", letterSpacing: "-.035em", lineHeight: "1", color: "var(--accent)", flex: "0 0 auto", paddingBottom: "2px" }
+      }, pctText(best))
+    ]),
+    el("div", { class: "between", style: { marginTop: "13px", paddingTop: "10px", borderTop: "1px solid rgba(69,230,176,.18)" } }, [
+      el("span", { class: "muted", style: { fontSize: "11px" } }, "Ends " + dayText(best.ends)),
+      el("button", {
+        class: "chip", type: "button",
+        style: { height: "26px", padding: "0 10px", fontSize: "11px", background: "rgba(69,230,176,.10)", borderColor: "rgba(69,230,176,.25)", color: "var(--accent)" },
+        onclick: function () {
+          U.haptic(6);
+          openGroup(g.id);
+          var node = document.getElementById("offers-" + g.id);
+          if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, ["in " + g.title])
+    ])
+  ]);
+  return card;
+}
+
+/* ----------------------------------------------------------------- group */
+function openGroup(id) {
+  var node = document.getElementById("offers-" + id);
+  if (!node || state.open[id]) return;
+  state.open[id] = true;
+  applyOpen(node, true);
+}
+function applyOpen(node, open) {
+  var body = node.querySelector(".acc-body");
+  var chev = node.querySelector(".acc-chev");
+  if (body) body.style.gridTemplateRows = open ? "1fr" : "0fr";
+  if (chev) chev.style.transform = open ? "rotate(180deg)" : "none";
+  var head = node.querySelector(".acc-head");
+  if (head) head.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function groupCard(g, openByDefault) {
   var color = g.color || "#45E6B0";
   /* Keep the order the file gives, but move anything that has ended to the bottom. */
   var offers = (g.offers || []).slice().sort(function (a, b) {
     return (ended(a) ? 1 : 0) - (ended(b) ? 1 : 0);
   });
-  var live = offers.filter(function (o) { return !ended(o); }).length;
-  var card = el("section", { class: "card", style: { padding: "6px 16px 10px" } });
-  card.appendChild(el("div", { class: "between", style: { padding: "12px 0 2px" } }, [
-    el("div", { style: { display: "flex", alignItems: "center", gap: "9px" } }, [
-      el("span", {
-        class: "row-ico",
-        style: { width: "28px", height: "28px", borderRadius: "9px", background: U.tint(color, .14), color: color }
-      }, U.icon(g.icon || "tag", 15)),
-      el("span", { class: "label", style: { padding: "0" } }, g.title)
+  var live = offers.filter(function (o) { return !ended(o); });
+  var top = bestOf(offers);
+  var open = !!openByDefault;
+  state.open[g.id] = open;
+
+  var card = el("section", { class: "card", id: "offers-" + g.id, style: { padding: "2px 16px", scrollMarginTop: "12px" } });
+
+  var chev = U.icon("chevdown", 16);
+  chev.style.transition = "transform var(--t-card) var(--ease)";
+  chev.style.color = "var(--muted)";
+  chev.style.transform = open ? "rotate(180deg)" : "none";
+
+  var head = el("button", {
+    class: "row acc-head", type: "button",
+    "aria-expanded": open ? "true" : "false",
+    style: { borderTop: "none", padding: "14px 0", gap: "11px" },
+    onclick: function () {
+      open = !open;
+      state.open[g.id] = open;
+      U.haptic(6);
+      applyOpen(card, open);
+    }
+  }, [
+    el("span", {
+      class: "row-ico",
+      style: { width: "28px", height: "28px", borderRadius: "9px", background: U.tint(color, .14), color: color }
+    }, U.icon(g.icon || "tag", 15)),
+    el("span", { class: "row-main", style: { gap: "2px" } }, [
+      el("span", { class: "label", style: { padding: "0" } }, g.title),
+      el("span", { style: { fontSize: "11.5px", color: "var(--muted)" } },
+        live.length + (live.length === 1 ? " offer" : " offers") + (top ? " \u00b7 up to " + pctText(top) : ""))
     ]),
-    el("span", { class: "muted", style: { fontSize: "11px" } }, live + (live === 1 ? " offer" : " offers"))
-  ]));
+    chev
+  ]);
+  card.appendChild(head);
+
+  var inner = el("div", { style: { overflow: "hidden", minHeight: "0" } });
   if (!offers.length) {
-    card.appendChild(el("p", { class: "muted", style: { fontSize: "11.5px", padding: "4px 0 8px" } }, "No offers on the CIB page for this right now."));
-    return card;
+    inner.appendChild(el("p", { class: "muted", style: { fontSize: "11.5px", padding: "0 0 12px" } }, "No offers on the CIB page for this right now."));
+  } else {
+    offers.forEach(function (o) { inner.appendChild(offerRow(o)); });
   }
-  offers.forEach(function (o) { card.appendChild(offerRow(o, color)); });
+  var body = el("div", {
+    class: "acc-body",
+    style: {
+      display: "grid",
+      gridTemplateRows: open ? "1fr" : "0fr",
+      transition: "grid-template-rows var(--t-card) var(--ease)"
+    }
+  }, inner);
+  card.appendChild(body);
   return card;
 }
 
@@ -107,16 +214,22 @@ function offersPage() {
 
   var d = state.data;
   var groups = d.groups || [];
-  var live = 0, total = 0;
-  groups.forEach(function (g) {
-    (g.offers || []).forEach(function (o) { total++; if (!ended(o)) live++; });
+  var all = [];
+  groups.forEach(function (g) { (g.offers || []).forEach(function (o) { all.push({ o: o, g: g }); }); });
+  var liveCount = all.filter(function (x) { return !ended(x.o); }).length;
+
+  /* the best offer in the whole list, worked out from offers.json */
+  var best = null;
+  all.forEach(function (x) {
+    if (ended(x.o)) return;
+    if (!best || pct(x.o) > pct(best.o)) best = x;
   });
 
   var head = el("section", { class: "card" }, [
     el("div", { class: "label" }, (d.card || "Card") + " \u00b7 offers"),
     el("div", { style: { display: "flex", alignItems: "baseline", gap: "8px", marginTop: "4px" } }, [
-      el("span", { class: "num", style: { fontSize: "30px", fontWeight: "700", letterSpacing: "-.03em" } }, String(live)),
-      el("span", { class: "muted", style: { fontSize: "12.5px" } }, live === 1 ? "live offer" : "live offers")
+      el("span", { class: "num", style: { fontSize: "30px", fontWeight: "700", letterSpacing: "-.03em" } }, String(liveCount)),
+      el("span", { class: "muted", style: { fontSize: "12.5px" } }, liveCount === 1 ? "live offer" : "live offers")
     ]),
     el("p", { class: "muted", style: { fontSize: "11.5px", marginTop: "8px", lineHeight: "1.5" } },
       "Read from the CIB offers page" + (d.updated ? " on " + dayText(d.updated) : "") + ". The bank sets the terms; the app only lists them.")
@@ -128,13 +241,15 @@ function offersPage() {
     });
     head.appendChild(notes);
   }
+  if (best) wrap.appendChild(bestCard(best.o, best.g));
   wrap.appendChild(head);
 
-  groups.forEach(function (g) { wrap.appendChild(groupCard(g)); });
+  groups.forEach(function (g, i) { wrap.appendChild(groupCard(g, i === 0)); });
 
-  if (total > live) {
+  if (all.length > liveCount) {
     wrap.appendChild(el("p", { class: "muted", style: { fontSize: "11px", textAlign: "center", padding: "0 8px", lineHeight: "1.55" } },
-      (total - live) + (total - live === 1 ? " offer has" : " offers have") + " ended and " + (total - live === 1 ? "is" : "are") + " shown faded. Nothing here is added to your sheet."));
+      (all.length - liveCount) + (all.length - liveCount === 1 ? " offer has" : " offers have") + " ended and " +
+      (all.length - liveCount === 1 ? "is" : "are") + " shown faded. Nothing here is added to your sheet."));
   } else {
     wrap.appendChild(el("p", { class: "muted", style: { fontSize: "11px", textAlign: "center", padding: "0 8px", lineHeight: "1.55" } },
       "Nothing here is added to your sheet."));
