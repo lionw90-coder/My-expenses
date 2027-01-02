@@ -72,7 +72,9 @@ var PATHS = {
   grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>',
   tag: '<path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0L3.5 13.3V4.5a1 1 0 0 1 1-1h8.8l7.2 7.2a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.4"/>',
   brain: '<path d="M9.5 4.5A2.8 2.8 0 0 0 6.7 7.3 2.9 2.9 0 0 0 4.6 12a2.9 2.9 0 0 0 1.2 4.4A2.7 2.7 0 0 0 9.5 19V4.5Z"/><path d="M14.5 4.5A2.8 2.8 0 0 1 17.3 7.3 2.9 2.9 0 0 1 19.4 12a2.9 2.9 0 0 1-1.2 4.4A2.7 2.7 0 0 1 14.5 19V4.5Z"/><path d="M12 4.5v15"/>',
-  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8.5h14V12"/><path d="M12 8v12.5"/><path d="M12 8S9.5 3.5 7.5 4.5 8 8 12 8zM12 8s2.5-4.5 4.5-3.5S16 8 12 8z"/>'
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8.5h14V12"/><path d="M12 8v12.5"/><path d="M12 8S9.5 3.5 7.5 4.5 8 8 12 8zM12 8s2.5-4.5 4.5-3.5S16 8 12 8z"/>',
+  repeat: '<path d="M17 2.6 21 6.6l-4 4"/><path d="M3.2 11.2V9.4a2.8 2.8 0 0 1 2.8-2.8H21"/><path d="M7 21.4 3 17.4l4-4"/><path d="M20.8 12.8v1.8a2.8 2.8 0 0 1-2.8 2.8H3"/>',
+  copy: '<rect x="8.6" y="8.6" width="11.8" height="11.8" rx="2.4"/><path d="M15.4 5.6A2.6 2.6 0 0 0 12.8 3H6.4A2.6 2.6 0 0 0 3.8 5.6v6.4a2.6 2.6 0 0 0 2.6 2.6"/>'
 };
 function icon(name, size, stroke) {
   var s = size || 20, p = PATHS[name] || PATHS.info;

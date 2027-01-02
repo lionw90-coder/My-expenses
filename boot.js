@@ -30,6 +30,7 @@ var cached = U.store.get("cache", null);
 if (cached && cached.tx && cached.tx.length) {
   A.State.tx = cached.tx;
   A.State.issues = cached.issues || [];
+  A.State.grid = cached.grid || null;
   A.State.fetchedAt = cached.fetchedAt;
   A.State.loading = false;
   A.render();

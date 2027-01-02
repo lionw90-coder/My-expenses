@@ -9,7 +9,7 @@ var State = {
   loading: true, error: null,
   month: null,                       /* 'YYYY-MM' or 'all' */
   privacy: !!U.store.get("privacy", false),
-  stale: false, budget: null,
+  stale: false, budget: null, dups: U.store.get("dups", {}), grid: null,
   income: U.store.get("income", null),
   route: "/",
   scroll: {}
@@ -86,15 +86,22 @@ function fixedLeftToPay(rows, iso) {
 }
 /* safe to spend: income first, then a monthly budget if one is configured.
    Never counts money lent out as available, never counts a receivable as cash. */
-function safeToSpend() {
-  var iso = todayISO(), month = monthOf(iso);
+function safeToSpend(monthArg) {
+  var iso = todayISO(), cur = monthOf(iso);
+  var month = monthArg && monthArg !== "all" ? monthArg : activeMonth();
+  if (!month || month === "all") month = cur;
   var rows = monthRows(month);
   var m = MX.moneyOut(rows);
   var spent = m.spending;
   var savings = m.savings;
   var owed = m.payables;                 /* what he still owes */
-  var left = daysLeftInMonth(iso);
-  var fixedLeft = fixedLeftToPay(rows, iso);
+  var isCurrent = month === cur;
+  var dim = MX.daysInMonth(month);
+  /* the figure always belongs to the month on screen: the days left of the
+     current month, or the whole month when it is a month you are not in */
+  var left = isCurrent ? daysLeftInMonth(iso) : dim;
+  var fixedLeft = isCurrent ? fixedLeftToPay(rows, iso)
+    : (month > cur ? fixedMonthly(rows).total : 0);
   var base = null, basis = null;
   if (isFinite(State.income) && State.income > 0) {
     base = State.income - spent - savings - fixedLeft - owed;
@@ -103,8 +110,12 @@ function safeToSpend() {
     base = State.budget - spent;
     basis = "budget";
   }
-  if (base === null) return { value: null, basis: null, left: left, base: null };
-  return { value: MX.round2(base / Math.max(left, 1)), basis: basis, left: left, base: MX.round2(base) };
+  if (base === null) return { value: null, basis: null, left: left, base: null, month: month, isCurrent: isCurrent, fixedLeft: MX.round2(fixedLeft) };
+  return {
+    value: MX.round2(base / Math.max(left, 1)), basis: basis, left: left,
+    base: MX.round2(base), month: month, isCurrent: isCurrent,
+    fixedLeft: MX.round2(fixedLeft)
+  };
 }
 
 /* --------------------------------------------------------------------- load */
@@ -123,14 +134,14 @@ function load(force) {
   var timer = setTimeout(function () { timedOut = true; }, 15000);
   var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   var stop = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
-  var p = MX.fetchSheet(ctrl ? ctrl.signal : undefined);
+  var p = MX.fetchSheet(ctrl ? ctrl.signal : undefined, { duplicateDecisions: State.dups });
   p.then(function (res) {
     clearTimeout(timer); clearTimeout(stop);
-    State.tx = res.transactions; State.issues = res.issues;
+    State.tx = res.transactions; State.issues = res.issues; State.grid = res.grid;
     State.headers = res.headers; State.fetchedAt = res.fetchedAt;
     State.loading = false; State.error = null; State.stale = false;
     loadState.busy = false;
-    U.store.set("cache", { tx: res.transactions, issues: res.issues, fetchedAt: res.fetchedAt });
+    U.store.set("cache", { tx: res.transactions, issues: res.issues, grid: res.grid, fetchedAt: res.fetchedAt });
     if (!State.month) State.month = defaultMonth();
     render();
   }).catch(function (err) {
@@ -139,11 +150,30 @@ function load(force) {
     State.error = timedOut ? "Google did not answer in time" : ((err && err.message) || "Could not reach Google");
     var c = cachedData();
     if (c) {
-      State.tx = c.tx; State.issues = c.issues || []; State.fetchedAt = c.fetchedAt; State.stale = true;
+      State.tx = c.tx; State.issues = c.issues || []; State.grid = c.grid || null; State.fetchedAt = c.fetchedAt; State.stale = true;
       if (!State.month) State.month = defaultMonth();
     }
     render();
   });
+}
+
+/* ------------------------------------------------------- duplicate review */
+/* The sheet is never edited: a decision here only changes what the app counts,
+   and it is remembered on this phone. */
+function reparseWithDecisions() {
+  if (!State.grid) return false;
+  var parsed = MX.parse(State.grid, { duplicateDecisions: State.dups });
+  State.tx = parsed.transactions;
+  State.issues = parsed.issues;
+  U.store.set("cache", { tx: State.tx, issues: State.issues, grid: State.grid, fetchedAt: State.fetchedAt });
+  return true;
+}
+function setDupDecision(id, decision) {
+  if (!id) return;
+  State.dups[id] = decision;
+  U.store.set("dups", State.dups);
+  if (!reparseWithDecisions()) { load(true); return; }
+  render();
 }
 
 /* ------------------------------------------------------------------- shell */
@@ -425,9 +455,11 @@ function quickStats(month) {
   var yest = dayTotalOn(rows, MX.addDays(iso, -1));
   var yesterdayCount = rows.filter(function (r) { return r.counted && r.date === MX.addDays(iso, -1); }).length;
   var todayCount = rows.filter(function (r) { return r.counted && r.date === iso; }).length;
-  var safe = safeToSpend();
-  var left = daysLeftInMonth(iso);
-  var dim = MX.daysInMonth(monthOf(iso));
+  var safe = safeToSpend(month);
+  var shown = month === "all" ? monthOf(iso) : month;
+  var isCur = shown === monthOf(iso);
+  var left = isCur ? daysLeftInMonth(iso) : MX.daysInMonth(shown);
+  var dim = MX.daysInMonth(shown);
 
   return el("div", { class: "qgrid" }, [
     qcard("Today", money(today), todayCount + (todayCount === 1 ? " transaction" : " transactions"), "wallet", "var(--accent)", function () {
@@ -436,10 +468,10 @@ function quickStats(month) {
     qcard("Yesterday", money(yest), yesterdayCount + (yesterdayCount === 1 ? " transaction" : " transactions"), "clock", "var(--info)", function () {
       global.App.openDaySheet(MX.addDays(iso, -1), rows);
     }),
-    qcard("Safe to spend", safe.value === null ? "Set income" : money(safe.value), safe.value === null ? "Tap to add your income" : "per day \u00b7 " + safe.left + " days left", "target", "var(--recv)", function () {
+    qcard("Safe to spend", safe.value === null ? "Set income" : money(safe.value), safe.value === null ? "Tap to add your income" : "per day \u00b7 " + safe.left + (safe.isCurrent ? " days left" : " days in the month"), "target", "var(--recv)", function () {
       openSafeSheet(safe);
     }),
-    qcard("Days left", String(left), "of " + dim + " in " + new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { month: "long" }), "calendar", "var(--savings)", function () {
+    qcard(isCur ? "Days left" : "Days in month", String(left), (isCur ? "of " + dim + " in " : "in ") + new Date(shown + "-01T00:00:00").toLocaleDateString("en-GB", { month: "long" }), "calendar", "var(--savings)", function () {
       U.navigate("/daily");
     })
   ]);
@@ -466,9 +498,9 @@ function openSafeSheet(safe) {
       "Safe to spend needs your monthly income (or a monthly budget). Add it once and this card shows what you can spend per day for the rest of the month."));
     body.appendChild(el("button", { class: "chip is-on", type: "button", style: { height: "38px" }, onclick: function () { U.closeTopSheet(); openIncomeSheet(); } }, [U.icon("plus", 15), "Add monthly income"]));
   } else {
-    var iso = todayISO(), rows = monthRows(monthOf(iso));
+    var iso = todayISO(), mth = safe.month || monthOf(iso), rows = monthRows(mth);
     var m = MX.moneyOut(rows);
-    var fixedLeft = fixedLeftToPay(rows, iso);
+    var fixedLeft = safe.fixedLeft || 0;
     body.appendChild(el("div", { class: "kpis" }, [
       el("div", { class: "kpi" }, [el("div", { class: "k-lab" }, "Per day"), el("div", { class: "k-val" }, money(safe.value))]),
       el("div", { class: "kpi" }, [el("div", { class: "k-lab" }, "Days left"), el("div", { class: "k-val" }, String(safe.left))]),
@@ -478,7 +510,7 @@ function openSafeSheet(safe) {
     body.appendChild(el("p", { class: "muted", style: { fontSize: "12px", lineHeight: "1.6" } },
       "Left to divide = " + (safe.basis === "income" ? "income" : "budget") + " \u2212 what you already spent (" + money(m.spending) + ") \u2212 savings set aside (" + money(m.savings) + ") \u2212 fixed costs still to pay (" + money(fixedLeft) + ") \u2212 what you owe (" + money(m.payables) + "). Money lent to others is not counted as available, and a receivable you have not been paid back yet is never counted as cash."));
   }
-  U.openSheet({ title: "Safe to spend", sub: "A per-day figure for the rest of the month", body: body });
+  U.openSheet({ title: "Safe to spend", sub: safe.isCurrent ? "A per-day figure for the rest of the month" : "A per-day figure across " + monthLabel(safe.month), body: body });
 }
 function openIncomeSheet() {
   var input = el("input", { type: "number", inputmode: "decimal", placeholder: "e.g. 11703", value: isFinite(State.income) ? String(State.income) : "", style: { width: "100%", height: "46px", padding: "0 14px", borderRadius: "13px", background: "var(--card)", border: "1px solid var(--border-2)", fontSize: "16px", fontVariantNumeric: "tabular-nums" } });
@@ -667,7 +699,8 @@ global.App = {
   txRow: txRow, openTxSheet: openTxSheet, emptyBlock: emptyBlock,
   fixedMonthly: fixedMonthly, dayTotalOn: dayTotalOn, daysLeftInMonth: daysLeftInMonth,
   isFixedRow: isFixedRow, consumptionRows: consumptionRows,
-  safeToSpend: safeToSpend, openIncomeSheet: openIncomeSheet, openDaySheet: null,
+  safeToSpend: safeToSpend, setDupDecision: setDupDecision, reparseWithDecisions: reparseWithDecisions,
+  openIncomeSheet: openIncomeSheet, openDaySheet: null,
   paintShell: paintShell, openMonthSheet: openMonthSheet,
   monthsWithData: monthsWithData, isCurrentMonth: isCurrentMonth
 };

@@ -44,6 +44,8 @@ function hub() {
   wrap.appendChild(group("Planning", [
     rowItem("target", "Budgets", budgetSub(), function () { U.navigate("/more/budgets"); }, { color: "#45E6B0" }),
     rowItem("gift", "Financial goals", goalsSub(), function () { U.navigate("/more/goals"); }, { color: "#8B8CFF" }),
+    rowItem("repeat", "Recurring", recurringSub(), function () { U.navigate("/more/recurring"); }, { color: "#6CC4E0" }),
+    rowItem("copy", "Duplicates & currency", dupesSub(), function () { U.navigate("/more/duplicates"); }, { color: "#FFB457", pill: dupesPill(), pillTone: "warn" }),
     rowItem("tag", "Categories", "Every category and sub-category", function () { U.navigate("/analytics"); })
   ]));
 
@@ -76,6 +78,27 @@ function goalsSub() {
   var saved = g.reduce(function (a, x) { return a + (Number(x.saved) || 0); }, 0);
   var target = g.reduce(function (a, x) { return a + (Number(x.target) || 0); }, 0);
   return A.money(saved) + " of " + A.money(target) + " \u00b7 " + g.length + (g.length === 1 ? " goal" : " goals");
+}
+function recurringSub() {
+  var R = global.Recurring; if (!R) return "Expected next payments";
+  var s = R.summary();
+  if (!s.count) return "Nothing recurring yet";
+  return s.count + (s.count === 1 ? " series" : " series") + " \u00b7 " + A.money(s.monthly) + " a month";
+}
+function dupesSub() {
+  var D = global.Dupes; if (!D) return "Duplicate rows and other currencies";
+  var s = D.summary();
+  var bits = [];
+  if (s.pending) bits.push(s.pending + " to review");
+  if (s.currency) bits.push(s.currency + " in another currency");
+  if (!bits.length) return s.marked ? s.marked + " marked duplicate" : "Nothing to review";
+  return bits.join(" \u00b7 ");
+}
+function dupesPill() {
+  var D = global.Dupes; if (!D) return null;
+  var s = D.summary();
+  var n = s.pending + s.currency;
+  return n ? String(n) : null;
 }
 function lastRead() {
   if (!A.State.fetchedAt) return "\u2014";
