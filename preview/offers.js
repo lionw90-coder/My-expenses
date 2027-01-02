@@ -139,6 +139,7 @@ function groupCard(g, openByDefault) {
   var card = el("section", { class: "card", id: "offers-" + g.id, style: { padding: "2px 16px", scrollMarginTop: "12px" } });
 
   var chev = U.icon("chevdown", 16);
+  chev.classList.add("acc-chev");
   chev.style.transition = "transform var(--t-card) var(--ease)";
   chev.style.color = "var(--muted)";
   chev.style.transform = open ? "rotate(180deg)" : "none";
